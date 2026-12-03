@@ -137,6 +137,7 @@ document.getElementById('upl').onsubmit = async e => {
   e.preventDefault();
   const f = new FormData(e.target);
   const key = f.get('key'); f.delete('key');
+  f.append('min_hits', '1');  // qo'lda yuklangan bitta rasm — kadrlar ovozini kutmaymiz
   if (!f.get('lat')) { f.delete('lat'); f.delete('lon'); }
   const out = document.getElementById('result');
   out.textContent = 'Tahlil qilinmoqda…';

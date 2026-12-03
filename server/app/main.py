@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import config, detector
+from . import config, detector, voting
 from .db import get_conn, init_db
 from .geo import haversine_m
 from .legality import evaluate
@@ -37,7 +37,8 @@ def _check_key(key: Optional[str]):
 
 
 # ----------------------------------------------------------------- kadr qabul qilish
-def process_frame(jpeg: bytes, camera_id: str, lat: Optional[float], lon: Optional[float]):
+def process_frame(jpeg: bytes, camera_id: str, lat: Optional[float], lon: Optional[float],
+                  min_hits: Optional[int] = None):
     img = cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_COLOR)
     if img is None:
         raise HTTPException(400, "Rasm o'qilmadi (JPEG/PNG yuboring)")
@@ -54,6 +55,8 @@ def process_frame(jpeg: bytes, camera_id: str, lat: Optional[float], lon: Option
                 lat, lon = cam["lat"], cam["lon"]
 
         dets = detector.analyze(img)
+        votes = voting.vote(camera_id, dets, img.shape, lat, lon,
+                            config.VOTE_MIN_HITS if min_hits is None else max(1, min_hits))
 
         day = datetime.now().strftime("%Y%m%d")
         (config.MEDIA_DIR / day).mkdir(exist_ok=True)
@@ -82,7 +85,8 @@ def process_frame(jpeg: bytes, camera_id: str, lat: Optional[float], lon: Option
 
             ocr_text = d.language.text if d.language else None
             violation_id = None
-            if v.status in ("illegal", "warning"):
+            hits, confirmed = votes[i]
+            if v.status in ("illegal", "warning") and confirmed:
                 violation_id = _upsert_violation(conn, lat, lon, v, d, crop_rel, frame_rel, camera_id)
 
             conn.execute(
@@ -99,7 +103,8 @@ def process_frame(jpeg: bytes, camera_id: str, lat: Optional[float], lon: Option
                             "status": v.status, "status_uz": STATUS_UZ.get(v.status, v.status),
                             "reason": v.reason, "reason_uz": _reason_uz(v.reason),
                             "findings": v.findings, "articles": v.articles,
-                            "permit_id": v.permit_id, "violation_id": violation_id})
+                            "permit_id": v.permit_id, "violation_id": violation_id,
+                            "hits": hits, "confirmed": confirmed})
 
         cv2.imwrite(str(config.MEDIA_DIR / frame_rel), annotated)
 
@@ -143,16 +148,18 @@ def _upsert_violation(conn, lat, lon, v, d, crop, frame_image, camera_id) -> int
 @app.post("/api/v1/frames", summary="Kadr yuborish (multipart) — Raspberry Pi uchun")
 async def upload_frame(image: UploadFile = File(...), camera_id: str = Form(...),
                        lat: Optional[float] = Form(None), lon: Optional[float] = Form(None),
+                       min_hits: Optional[int] = Form(None, description="Necha kadrda ko'rinsa yoziladi (1 = darhol)"),
                        x_api_key: Optional[str] = Header(None)):
     _check_key(x_api_key)
-    return process_frame(await image.read(), camera_id, lat, lon)
+    return process_frame(await image.read(), camera_id, lat, lon, min_hits)
 
 
 @app.post("/api/v1/frames/raw", summary="Kadr yuborish (xom JPEG body) — ESP32-CAM uchun")
 async def upload_raw(request: Request, camera_id: str, lat: Optional[float] = None,
-                     lon: Optional[float] = None, x_api_key: Optional[str] = Header(None)):
+                     lon: Optional[float] = None, min_hits: Optional[int] = None,
+                     x_api_key: Optional[str] = Header(None)):
     _check_key(x_api_key)
-    return process_frame(await request.body(), camera_id, lat, lon)
+    return process_frame(await request.body(), camera_id, lat, lon, min_hits)
 
 
 # ----------------------------------------------------------------- dashboard API

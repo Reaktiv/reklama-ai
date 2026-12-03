@@ -83,3 +83,14 @@ def test_dashboard_endpoints():
     assert s["illegal"] >= 3
     v = client.get("/api/violations").json()
     assert client.patch(f"/api/violations/{v[0]['id']}", json={"state": "confirmed"}).json()["ok"]
+
+
+def test_vote_needs_two_frames():
+    """min_hits=2: birinchi kadrda qoidabuzarlik yozilmaydi, ikkinchisida yoziladi."""
+    def send():
+        return client.post("/api/v1/frames", data={"camera_id": "vote-cam", "lat": 41.30, "lon": 69.30, "min_hits": 2},
+                           files={"image": ("f.jpg", make_scene(), "image/jpeg")}, headers=KEY).json()
+    first = send()["detections"][0]
+    assert first["confirmed"] is False and first["violation_id"] is None and first["hits"] == 1
+    second = send()["detections"][0]
+    assert second["confirmed"] is True and second["violation_id"] is not None and second["hits"] == 2

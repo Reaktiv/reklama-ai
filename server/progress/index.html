@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Victus o'rnatish</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#14171c;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--ok:#16a34a;--err:#dc2626;--track:#eef0f3}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#171a21;--text:#e7e9ee;--muted:#9aa3b2;--line:#262b35;--accent:#5b8cff;--ok:#34d399;--err:#f87171;--track:#232833}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:13px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.card h2{font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 12px}
+.big{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.pct{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:12px;background:var(--track);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .6s ease}
+.bar.sm{height:6px}
+.bar.done>i{background:var(--ok)}
+.step{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.step:first-of-type{border-top:0}
+.ic{width:22px;height:22px;border-radius:50%;flex:0 0 22px;display:grid;place-items:center;font-size:13px;font-weight:700;margin-top:1px}
+.ic.done{background:var(--ok);color:#fff}
+.ic.running{border:3px solid var(--track);border-top-color:var(--accent);animation:spin 1s linear infinite}
+.ic.pending{border:2px solid var(--line)}
+.ic.error{background:var(--err);color:#fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+.step .d{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat .k{color:var(--muted);font-size:12px}
+.stat .v{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.pkg{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 92px;gap:10px;align-items:center;font-size:13px;padding:4px 0}
+.pkg .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkg .s{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+pre{margin:0;background:var(--track);border-radius:8px;padding:10px;font-size:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;max-height:260px}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.pill.on{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.pill.off{background:var(--track);color:var(--muted)}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>reklama-ai · Victus o'rnatish</h1>
+  <div class="sub">Har 2 soniyada yangilanadi · oxirgi: <span id="t">—</span> <span id="conn"></span></div>
+
+  <div class="card">
+    <h2>Umumiy holat</h2>
+    <div class="big"><div class="pct" id="pct">0%</div><div id="cur" class="d"></div></div>
+    <div class="bar" id="mainbar"><i style="width:0"></i></div>
+  </div>
+
+  <div class="card"><h2>Bosqichlar</h2><div id="steps"></div></div>
+
+  <div class="card">
+    <h2>Tizim</h2>
+    <div class="grid">
+      <div class="stat"><div class="k">Yuklash tezligi</div><div class="v" id="spd">—</div></div>
+      <div class="stat"><div class="k">GPU</div><div class="v" id="gpu" style="font-size:15px">—</div></div>
+      <div class="stat"><div class="k">GPU xotira</div><div class="v" id="gmem">—</div></div>
+      <div class="stat"><div class="k">Jonli server :8001</div><div class="v" id="srv">—</div></div>
+      <div class="stat"><div class="k">Zaxira demo :8002</div><div class="v" id="zx">—</div></div>
+    </div>
+  </div>
+
+  <div class="card" id="dlcard">
+    <h2>PyTorch (CUDA) yuklab olish · <span id="dlsum"></span></h2>
+    <div class="bar" id="dlbar" style="margin-bottom:12px"><i style="width:0"></i></div>
+    <div id="pkgs"></div>
+  </div>
+
+  <div class="card"><h2>Log</h2><pre id="log">—</pre></div>
+</div>
+<script>
+const W={torch:45,deps:20,cuda:3,model:10,seed:2,server:8,demo:7,done:5};
+const ic={done:'✓',error:'!',running:'',pending:''};
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+async function tick(){
+  try{
+    const r=await fetch('status.json',{cache:'no-store'});const s=await r.json();
+    document.getElementById('conn').textContent='';
+    document.getElementById('t').textContent=s.time;
+    const dl=s.download, dlp=dl.total_mb?Math.min(1,dl.done_mb/dl.total_mb):0;
+    let tot=0,got=0,cur='';
+    s.steps.forEach(st=>{const w=W[st.id]||5;tot+=w;
+      if(st.state==='done')got+=w;
+      else if(st.state==='running'){got+=w*(st.id==='torch'?dlp:0.4);cur=st.name}});
+    const p=tot?Math.round(got/tot*100):0;
+    document.getElementById('pct').textContent=p+'%';
+    document.querySelector('#mainbar i').style.width=p+'%';
+    document.getElementById('mainbar').classList.toggle('done',p>=100);
+    const err=s.steps.find(x=>x.state==='error');
+    document.getElementById('cur').textContent=err?('Xato: '+err.name):(cur?('Hozir: '+cur):(p>=100?'Tayyor':''));
+    document.getElementById('steps').innerHTML=s.steps.map(st=>
+      `<div class="step"><div class="ic ${st.state}">${ic[st.state]||''}</div><div><div>${esc(st.name)}</div>${st.detail?`<div class="d">${esc(st.detail)}</div>`:''}</div></div>`).join('');
+    document.getElementById('spd').textContent=s.speed_mbs.toFixed(1)+' MB/s';
+    const g=s.gpu||{};
+    document.getElementById('gpu').textContent=g.name?`${g.name} · ${g.temp}°C · ${g.util}%`:'—';
+    document.getElementById('gmem').textContent=g.mem_total?`${g.mem_used} / ${g.mem_total} MiB`:'—';
+    const pill=(up,port)=>up?`<span class="pill on">ishlayapti</span> <a href="http://${location.hostname}:${port}/" target="_blank">ochish</a>`:'<span class="pill off">o\'chiq</span>';
+    document.getElementById('srv').innerHTML=pill(s.server_up,8001);
+    document.getElementById('zx').innerHTML=pill(s.zaxira_up,8002);
+    document.getElementById('dlsum').textContent=`${dl.done_mb} / ${dl.total_mb} MB`;
+    document.querySelector('#dlbar i').style.width=(dlp*100)+'%';
+    document.getElementById('dlbar').classList.toggle('done',dlp>=1);
+    const torchDone=(s.steps.find(x=>x.id==='torch')||{}).state==='done';
+    document.getElementById('pkgs').innerHTML=s.packages.map(k=>{const f=torchDone?1:Math.min(1,k.mb/k.expected_mb);
+      return `<div class="pkg"><div class="n">${esc(k.name)}</div><div class="bar sm ${f>=.99?'done':''}"><i style="width:${f*100}%"></i></div><div class="s">${torchDone?k.expected_mb:Math.round(k.mb)} / ${k.expected_mb} MB</div></div>`}).join('');
+    document.getElementById('log').textContent=s.log.length?s.log.join('\n'):'—';
+  }catch(e){document.getElementById('conn').textContent='· ulanish yo\'q, qayta urinilmoqda'}
+}
+tick();setInterval(tick,2000);
+</script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reklama AI — o'qitish jarayoni</title>
+<style>
+/* Bitta ustun, kartochkalar: bosqichlar -> joriy o'qitish -> natijalar -> ma'lumotlar */
+:root { --bg:#eef1f4; --card:#fff; --fg:#18202a; --muted:#5d6876; --line:#d8dee5; --accent:#e0a100;
+  --ok:#1f8a4c; --run:#2563eb; --bad:#c8372d; --bar:#dfe5ec; --mono:ui-monospace,Consolas,monospace; }
+@media (prefers-color-scheme: dark) { :root { --bg:#12161b; --card:#1b2129; --fg:#e7eaee; --muted:#97a2ae;
+  --line:#2c3440; --bar:#2a323d; --ok:#4cc27f; --run:#6ea0ff; --bad:#ff6b5f; color-scheme: dark; } }
+* { box-sizing: border-box }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;
+  padding: 16px max(16px, env(safe-area-inset-left)) 40px; }
+.wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 14px; }
+h1 { margin: 0; font-size: 1.45rem; } h2 { margin: 0 0 10px; font-size: 1.05rem; }
+.top { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:baseline; justify-content:space-between }
+.muted { color: var(--muted); font-size: .85rem }
+.card { background: var(--card); border:1px solid var(--line); border-radius: 10px; padding: 14px 16px; min-width:0 }
+.grid2 { display:grid; grid-template-columns: 1fr 1fr; gap:14px } @media (max-width:700px){ .grid2{grid-template-columns:1fr} }
+.stages { list-style:none; margin:0; padding:0; display:grid; gap:6px }
+.stages li { display:flex; gap:10px; align-items:flex-start }
+.dot { flex:none; width:20px; height:20px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:700; color:#fff; margin-top:1px }
+.done .dot { background: var(--ok) } .running .dot { background: var(--run); animation: pulse 1.4s infinite } .todo .dot { background: var(--bar); color: var(--muted) }
+@keyframes pulse { 50% { opacity:.45 } } @media (prefers-reduced-motion: reduce) { .running .dot { animation:none } }
+.note { color: var(--muted); font-size:.85rem }
+.bar { height: 12px; background: var(--bar); border-radius: 6px; overflow: hidden }
+.bar > i { display:block; height:100%; background: var(--run); transition: width .6s }
+.kpis { display:flex; flex-wrap:wrap; gap:18px; margin: 10px 0 }
+.kpi b { display:block; font-size:1.35rem; font-variant-numeric: tabular-nums } .kpi span { font-size:.8rem; color:var(--muted) }
+svg text { fill: var(--muted); font-size: 11px; font-family: var(--mono) }
+table { width:100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
+th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line) } th { font-size:.8rem; color:var(--muted); font-weight:600 }
+tr.live td { font-weight: 700 } .pill { font-size:.7rem; padding:1px 7px; border-radius:9px; background:var(--ok); color:#fff; margin-left:6px }
+.cls { display:grid; grid-template-columns: 110px 1fr 44px; gap:6px 10px; align-items:center; font-size:.9rem }
+.cls .bar > i { background: var(--accent) } .low > i { background: var(--bad) !important }
+.state { font-weight:700 } .state.run { color: var(--run) } .state.fin { color: var(--ok) }
+.scroll { overflow-x:auto }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Reklama AI — o'qitish jarayoni</h1>
+    <span class="muted">Yangilandi: <span id="time">—</span> · har 5 soniyada</span>
+  </div>
+
+  <div class="card">
+    <h2>Bosqichlar</h2>
+    <ul class="stages" id="stages"><li class="note">Yuklanmoqda…</li></ul>
+  </div>
+
+  <div class="card">
+    <h2>Joriy o'qitish: <span id="runname">—</span> <span id="runstate" class="state"></span></h2>
+    <div class="bar"><i id="runbar" style="width:0%"></i></div>
+    <div class="kpis">
+      <div class="kpi"><b id="k-epoch">—</b><span>bosqich (epoch)</span></div>
+      <div class="kpi"><b id="k-best">—</b><span>eng yaxshi mAP50 (validatsiya)</span></div>
+      <div class="kpi"><b id="k-eta">—</b><span>taxminan qoldi</span></div>
+      <div class="kpi"><b id="k-gpu">—</b><span>GPU</span></div>
+    </div>
+    <div class="scroll"><svg id="chart" viewBox="0 0 640 180" width="100%" height="180" role="img" aria-label="mAP50 o'sishi"></svg></div>
+    <div class="note" id="past"></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>Test natijalari (F1, 1.0 = ideal)</h2>
+      <table><thead><tr><th>Usul</th><th>Topdi</th><th>To'g'ri</th><th>F1</th></tr></thead><tbody id="results"></tbody></table>
+      <div class="note" style="margin-top:8px">Jonli serverda: <b id="live">—</b></div>
+    </div>
+    <div class="card">
+      <h2>O'qitish ma'lumotlari</h2>
+      <div class="note" id="splits" style="margin-bottom:8px">—</div>
+      <div class="cls" id="classes"></div>
+      <div class="note" style="margin-top:8px">Qizil — 50 tadan kam, bu tur uchun ko'proq rasm kerak.</div>
+    </div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function chart(hist, total) {
+  const W = 640, H = 180, L = 36, B = 22, T = 8, R = 8;
+  const n = Math.max(total || 1, hist.length, 1);
+  const x = e => L + (W - L - R) * (e / n), y = m => T + (H - T - B) * (1 - m);
+  let s = "";
+  for (const g of [0, .25, .5, .75, 1]) s += `<line x1="${L}" x2="${W-R}" y1="${y(g)}" y2="${y(g)}" stroke="currentColor" stroke-opacity=".12"/><text x="4" y="${y(g)+4}">${g.toFixed(2)}</text>`;
+  s += `<text x="${L}" y="${H-4}">0</text><text x="${W-R-28}" y="${H-4}">${n}</text>`;
+  if (hist.length) {
+    const pts = hist.map(h => `${x(h.e).toFixed(1)},${y(h.m).toFixed(1)}`).join(" ");
+    s += `<polyline points="${pts}" fill="none" stroke="var(--run)" stroke-width="2"/>`;
+    const b = hist.reduce((a, h) => h.m > a.m ? h : a, hist[0]);
+    s += `<circle cx="${x(b.e)}" cy="${y(b.m)}" r="4" fill="var(--ok)"/><text x="${Math.min(x(b.e)+6, W-60)}" y="${y(b.m)-6}">${b.m.toFixed(3)}</text>`;
+  }
+  $("chart").innerHTML = s;
+}
+async function tick() {
+  try {
+    const d = await (await fetch("ai.json", {cache: "no-store"})).json();
+    $("time").textContent = d.time;
+    const st = d.stages || [];
+    $("stages").innerHTML = st.length ? st.map((s, i) => `<li class="${esc(s.state)}"><span class="dot">${s.state === "done" ? "✓" : i + 1}</span><div><div>${esc(s.title)}</div>${s.note ? `<div class="note">${esc(s.note)}</div>` : ""}</div></li>`).join("") : '<li class="note">Bosqichlar hali yozilmagan.</li>';
+    const t = d.training;
+    if (t) {
+      $("runname").textContent = `${t.name} (${t.imgsz} px)`;
+      $("runstate").textContent = t.running ? "ketyapti" : (t.finished ? "tugadi" : "");
+      $("runstate").className = "state " + (t.running ? "run" : "fin");
+      const pct = t.running ? Math.min(100, 100 * t.done / Math.max(1, t.expected_end)) : (t.done ? 100 : 0);
+      $("runbar").style.width = pct.toFixed(0) + "%";
+      $("k-epoch").textContent = `${t.done} / ${t.epochs}`;
+      $("k-best").textContent = t.best ? t.best.map50.toFixed(3) : "—";
+      $("k-eta").textContent = t.running ? `${t.eta_min} daq` : "—";
+      chart(t.history, t.running ? t.expected_end : t.done);
+    }
+    const g = d.gpu || {};
+    $("k-gpu").textContent = g.util != null ? `${g.util}% · ${g.mem_used}/${g.mem_total} MB` : "—";
+    $("past").textContent = (d.past_runs || []).length ? "Avvalgi o'qitishlar: " + d.past_runs.map(p => `${p.name} ${p.best ? p.best.map50.toFixed(2) : "—"}`).join(" · ") : "";
+    $("results").innerHTML = (d.results || []).map(r => `<tr class="${r.live ? "live" : ""}"><td>${esc(r.name)}${r.live ? '<span class="pill">jonli</span>' : ""}</td><td>${Math.round(r.recall*100)}%</td><td>${Math.round(r.precision*100)}%</td><td>${r.f1.toFixed(2)}</td></tr>`).join("") || '<tr><td colspan="4" class="note">Hali solishtirilmagan</td></tr>';
+    $("live").textContent = (d.live || {}).desc || "—";
+    const ds = d.dataset || {};
+    const sp = ds.splits || {};
+    $("splits").textContent = Object.keys(sp).length ? `Rasmlar: o'qitish ${sp.train ?? 0} · tekshirish ${sp.valid ?? 0} · test ${sp.test ?? 0}` : "—";
+    const cl = ds.classes_uz || [], mx = Math.max(1, ...cl.map(c => c.n));
+    $("classes").innerHTML = cl.map(c => `<span>${esc(c.name)}</span><div class="bar ${c.n < 50 ? "low" : ""}"><i style="width:${(100*c.n/mx).toFixed(0)}%"></i></div><b>${c.n}</b>`).join("");
+  } catch (e) { $("time").textContent = "ulanib bo'lmadi"; }
+}
+tick(); setInterval(tick, 5000);
+</script>
+</body>
+</html>

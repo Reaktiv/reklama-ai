@@ -1,0 +1,8 @@
+# Yo'llar shu fayl turgan papkaga nisbatan
+train:
+  - ../final2/train/images
+  - ../synth/images
+val: ../final2/valid/images
+test: ../final2/test/images
+nc: 6
+names: [own_signboard, a_frame, sign_on_pole, billboard, vehicle_ad, banner]

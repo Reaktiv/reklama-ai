@@ -16,9 +16,12 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import List, Optional
 
+from . import content
 from .geo import haversine_m
 from .ocr import normalize_plate
 from .rules import FINDINGS, profile
+
+content.register_findings(FINDINGS)
 
 
 @dataclass
@@ -102,6 +105,22 @@ def check_language(language) -> List[dict]:
     return []
 
 
+def check_content(language) -> List[dict]:
+    """Reklama mazmuni: alkogol, tamaki, qimor va h.k. Detektor rasm natijasini language.content_hits ga qo'yadi."""
+    if language is None:
+        return []
+    hits = getattr(language, "content_hits", None)
+    if hits is None:
+        hits = content.scan_text(language.text)
+    out = []
+    for h in hits:
+        h = dict(h)
+        if h.get("matched"):
+            h["text"] = f"{h['text']}: «{', '.join(h['matched'])}»"
+        out.append(h)
+    return out
+
+
 def evaluate(conn, category: str, lat: Optional[float], lon: Optional[float],
              qr_text: Optional[str] = None, language=None, plate: Optional[str] = None,
              today: Optional[str] = None) -> Verdict:
@@ -130,6 +149,7 @@ def evaluate(conn, category: str, lat: Optional[float], lon: Optional[float],
             v.findings.append(finding(code))
 
     v.findings += check_language(language)
+    v.findings += check_content(language)
 
     sevs = {f["severity"] for f in v.findings}
     if "illegal" in sevs:

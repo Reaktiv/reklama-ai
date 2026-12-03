@@ -17,8 +17,8 @@ from typing import List, Optional
 import cv2
 import numpy as np
 
-from . import config, ocr
-from .rules import CONTEXT_LABELS, LABEL_CATEGORY
+from . import config, content, ocr
+from .rules import CATEGORY_UZ, CONTEXT_LABELS, LABEL_CATEGORY
 
 
 @dataclass
@@ -47,9 +47,10 @@ class YoloDetector(BaseDetector):
             self.model.set_classes(classes)
         else:
             self.model = YOLO(model_path)
+        self.conf = None   # None — config.CONF_THRESHOLD
 
     def detect(self, img):
-        res = self.model.predict(img, conf=config.CONF_THRESHOLD, verbose=False)[0]
+        res = self.model.predict(img, conf=self.conf or config.CONF_THRESHOLD, verbose=False)[0]
         out = []
         for b in res.boxes:
             x1, y1, x2, y2 = [float(v) for v in b.xyxy[0].tolist()]
@@ -138,7 +139,8 @@ def categorize(dets: List[Detection]) -> List[Detection]:
     entrances = [d for d in context if CONTEXT_LABELS[d.label.lower()] == "entrance"]
 
     for d in ads:
-        d.category = LABEL_CATEGORY.get(d.label.lower(), "advertising")
+        # O'qitilgan modelda sinf nomi to'g'ridan-to'g'ri turkum bo'lishi mumkin (billboard, a_frame, ...)
+        d.category = LABEL_CATEGORY.get(d.label.lower()) or (d.label if d.label in CATEGORY_UZ else "advertising")
         veh = next((v for v in vehicles if _center_inside(d.box, v.box)), None)
         if veh is not None:
             d.category = "vehicle_ad"
@@ -149,14 +151,65 @@ def categorize(dets: List[Detection]) -> List[Detection]:
     return ads
 
 
+def detect_ads(img: np.ndarray) -> List[Detection]:
+    """Detektor (+ ixtiyoriy CLIP qayta tasniflash) -> turkumlangan reklamalar."""
+    raw = get_detector().detect(img)
+    if config.CLIP_REFINE:
+        from .clip_refine import get_refiner
+        raw = get_refiner().refine(img, raw)
+    ads = categorize(raw)
+    ads = [d for d in ads if d.confidence >= config.AD_MIN_CONF_BY_CAT.get(d.category, config.AD_MIN_CONF)]
+    if config.EXTRA_MODEL:
+        ads = _merge(ads, get_extra_detector().detect(img))
+    return ads
+
+
+# ----------------------------------------------------------------------------- qo'shimcha model
+# EXTRA_MODEL — Toshkent rasmlarida o'zimiz o'qitgan YOLO (sinf nomlari = turkumlar).
+# Asosiy detektor bilan birga ishlaydi: ko'proq reklama topadi (test, v3 + EXTRA_CONF 0.55: recall 0.57 -> 0.66),
+# precision o'zgarmaydi (0.55). Jonli serverda deploy/reklama-live.service.d orqali yoqilgan.
+_extra: Optional[BaseDetector] = None
+
+
+def get_extra_detector() -> BaseDetector:
+    global _extra
+    if _extra is None:
+        _extra = YoloDetector(config.EXTRA_MODEL)
+        _extra.conf = config.EXTRA_CONF
+    return _extra
+
+
+def _box_iou(a, b):
+    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0])); iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    i = ix * iy
+    u = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - i
+    return i / u if u > 0 else 0.0
+
+
+def _merge(ads: List[Detection], extra: List[Detection]) -> List[Detection]:
+    """Ustma-ust tushgan ramkalardan (IoU > 0.5) ishonchlirog'i qoladi."""
+    for d in extra:
+        d.category = d.label if d.label in CATEGORY_UZ else "advertising"
+        d.context["source"] = "extra_model"
+    out = []
+    for d in sorted(ads + extra, key=lambda d: -d.confidence):
+        if all(_box_iou(d.box, o.box) < 0.5 for o in out):
+            out.append(d)
+    return out
+
+
 def analyze(img: np.ndarray) -> List[Detection]:
-    dets = categorize(get_detector().detect(img))
+    dets = detect_ads(img)
     engine = ocr.get_ocr()
     for d in dets:
         crop = _crop(img, d.box)
         if crop.size:
             d.qr_text = read_qr(crop)
             d.language = ocr.analyze_language(engine.read(crop))
+            try:
+                d.language.content_hits = content.scan(crop, d.language.text)
+            except Exception as e:  # kontent tekshiruvi asosiy zanjirni buzmasin
+                print("Kontent tekshiruvi xatosi:", e)
         if d.category == "vehicle_ad":
             vcrop = _crop(img, d.context.get("vehicle_box", d.box), pad=10)
             texts = [t.text for t in engine.read(vcrop)] if vcrop.size else []
