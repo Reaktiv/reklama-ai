@@ -1,0 +1,4 @@
+opencv-python-headless>=4.8
+requests>=2.31
+pyserial>=3.5
+pynmea2>=1.19

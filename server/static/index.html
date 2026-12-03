@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reklama nazorati</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root { --bg:#0f1720; --card:#17212c; --text:#e6edf3; --muted:#8b98a5; --red:#ef4444; --green:#22c55e; --line:#263241; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:14px 20px; border-bottom:1px solid var(--line); display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:18px; margin:0; flex:1; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; }
+  .stat { background:var(--card); padding:8px 14px; border-radius:8px; font-size:13px; color:var(--muted); }
+  .stat b { display:block; font-size:20px; color:var(--text); }
+  main { display:grid; grid-template-columns: 1fr 420px; gap:16px; padding:16px; height: calc(100vh - 70px); }
+  #map { border-radius:10px; min-height:400px; }
+  aside { overflow:auto; display:flex; flex-direction:column; gap:12px; }
+  .card { background:var(--card); border-radius:10px; padding:12px; }
+  .card h2 { font-size:14px; margin:0 0 10px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  .v { display:flex; gap:10px; padding:8px 0; border-top:1px solid var(--line); cursor:pointer; }
+  .v:first-of-type { border-top:0; }
+  .v img { width:84px; height:64px; object-fit:cover; border-radius:6px; background:#000; }
+  .v .meta { font-size:13px; flex:1; }
+  .v .reason { color:var(--red); font-weight:600; }
+  .v .reason.warn { color:#f59e0b; }
+  .v .art { font-size:11px; opacity:.8; }
+  .v .small { color:var(--muted); font-size:12px; }
+  .btns button { font-size:11px; margin:4px 4px 0 0; padding:3px 7px; border-radius:5px; border:1px solid var(--line); background:#0f1720; color:var(--text); cursor:pointer; }
+  form { display:grid; gap:6px; font-size:13px; }
+  input, button.primary { padding:7px; border-radius:6px; border:1px solid var(--line); background:#0f1720; color:var(--text); }
+  button.primary { background:#2563eb; border:0; cursor:pointer; }
+  #result img { width:100%; border-radius:6px; margin-top:8px; }
+  .tag { display:inline-block; padding:1px 6px; border-radius:4px; font-size:11px; }
+  .tag.new { background:#7f1d1d; } .tag.confirmed { background:#9a3412; } .tag.dismissed{ background:#334155;} .tag.removed{ background:#14532d; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; height:auto; } #map { height: 55vh; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Noqonuniy reklama nazorati — AI monitoring</h1>
+  <div class="stats" id="stats"></div>
+</header>
+<main>
+  <div id="map"></div>
+  <aside>
+    <div class="card">
+      <h2>Sinov: rasm yuklash</h2>
+      <form id="upl">
+        <input type="file" name="image" accept="image/*" required>
+        <input name="camera_id" value="demo-cam" placeholder="camera_id">
+        <div style="display:flex;gap:6px">
+          <input name="lat" id="lat" placeholder="lat (xaritaga bosing)" style="flex:1">
+          <input name="lon" id="lon" placeholder="lon" style="flex:1">
+        </div>
+        <input name="key" value="hakaton-secret" placeholder="API kalit">
+        <button class="primary">Tahlil qilish</button>
+      </form>
+      <div id="result"></div>
+    </div>
+    <div class="card"><h2>Qoidabuzarliklar</h2><div id="list">Yuklanmoqda…</div></div>
+  </aside>
+</main>
+<script>
+// Internet yo'q bo'lsa (xarita kutubxonasi yuklanmasa) ham ro'yxat va statistika ishlayveradi
+const HAS_MAP = typeof L !== 'undefined';
+const NOOP = { addTo(){ return this }, bindPopup(){ return this }, bindTooltip(){ return this }, clearLayers(){}, on(){}, setView(){}, openPopup(){}, getLatLng(){} };
+if (!HAS_MAP) document.getElementById('map').innerHTML = '<div style="padding:20px;color:#8b98a5">Xarita yuklanmadi (internet yo\'q). Ro\'yxat o\'ng tomonda.</div>';
+const map = HAS_MAP ? L.map('map').setView([41.3111, 69.2797], 13) : NOOP; // Toshkent
+if (HAS_MAP) L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+const layer = HAS_MAP ? L.layerGroup().addTo(map) : NOOP;
+const circle = (...a) => HAS_MAP ? L.circle(...a) : NOOP;
+const circleMarker = (...a) => HAS_MAP ? L.circleMarker(...a) : NOOP;
+let pick = null;
+map.on('click', e => {
+  document.getElementById('lat').value = e.latlng.lat.toFixed(6);
+  document.getElementById('lon').value = e.latlng.lng.toFixed(6);
+  if (pick) pick.remove();
+  pick = L.marker(e.latlng).addTo(map);
+});
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function setState(id, state) {
+  await fetch(`/api/violations/${id}`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({state}) });
+  refresh();
+}
+
+async function refresh() {
+  const [st, vs, ps, zs] = await Promise.all(['/api/stats','/api/violations','/api/permits','/api/zones'].map(u => fetch(u).then(r => r.json())));
+  document.getElementById('stats').innerHTML = [
+    ['Kadrlar', st.frames], ['Topilgan obyekt', st.detections], ['Qonuniy', st.legal],
+    ["O'z peshlavhasi", st.exempt], ['Tekshirish kerak', st.warning], ['Qoidabuzarlik', st.illegal],
+    ['Til buzilishi', st.language], ['Transport', st.vehicles], ['Ochiq ishlar', st.open_violations]
+  ].map(([k,v]) => `<div class="stat"><b>${v}</b>${k}</div>`).join('');
+
+  layer.clearLayers();
+  zs.forEach(z => circle([z.lat, z.lon], { radius: z.radius_m, color:'#f59e0b', fillOpacity:.1 }).bindTooltip('Taqiqlangan: ' + esc(z.name)).addTo(layer));
+  ps.forEach(p => circleMarker([p.lat, p.lon], { radius:6, color:'#22c55e', fillOpacity:.8 })
+    .bindPopup(`<b>Ruxsatnoma ${esc(p.permit_no)}</b><br>${esc(p.owner)}<br>${esc(p.address)}<br>${esc(p.valid_until) ? 'Muddati: ' + esc(p.valid_until) : ''}`).addTo(layer));
+  st.cameras.filter(c => c.lat).forEach(c => circleMarker([c.lat, c.lon], { radius:5, color:'#60a5fa' }).bindTooltip('Kamera: ' + esc(c.name)).addTo(layer));
+
+  const markers = {};
+  vs.forEach(v => {
+    if (v.lat == null) return;
+    const op = (v.state === 'dismissed' || v.state === 'removed') ? .35 : .9;
+    const col = v.severity === 'warning' ? '#f59e0b' : '#ef4444';
+    markers[v.id] = circleMarker([v.lat, v.lon], { radius:9, color:col, fillOpacity:op, opacity:op })
+      .bindPopup(`<b>#${v.id} ${esc(v.reason_uz)}</b><br>${esc(v.category_uz || v.label)} · ${v.hits} marta<br>${v.crop_url ? `<img src="${v.crop_url}" width="200"><br>` : ''}<a href="${v.report_url}" target="_blank">Dalil varaqasi</a>`).addTo(layer);
+  });
+
+  document.getElementById('list').innerHTML = vs.length ? vs.map(v => `
+    <div class="v" data-id="${v.id}">
+      ${v.crop_url ? `<img src="${v.crop_url}">` : '<img>'}
+      <div class="meta">
+        <div class="reason ${v.severity === 'warning' ? 'warn' : ''}">#${v.id} ${esc(v.reason_uz)}</div>
+        <div class="small">${esc(v.category_uz || v.label)}${v.plate ? ' · ' + esc(v.plate) : ''} · ${v.hits} marta · ${esc(v.camera_id)}</div>
+        ${v.findings.length > 1 ? `<div class="small">${v.findings.map(f => esc(f.text)).join('; ')}</div>` : ''}
+        <div class="small art">${esc(v.articles || '')}</div>
+        <div class="small">${new Date(v.last_seen).toLocaleString()} <span class="tag ${v.state}">${v.state}</span></div>
+        <div class="btns">
+          <button onclick="event.stopPropagation();setState(${v.id},'confirmed')">Tasdiqlash</button>
+          <button onclick="event.stopPropagation();setState(${v.id},'dismissed')">Xato</button>
+          <button onclick="event.stopPropagation();setState(${v.id},'removed')">Olib tashlandi</button>
+          <button onclick="event.stopPropagation();window.open('${v.report_url}')">Dalil varaqasi</button>
+        </div>
+      </div>
+    </div>`).join('') : '<div class="small">Hozircha qoidabuzarlik yo\'q</div>';
+  document.querySelectorAll('.v').forEach(el => el.onclick = () => {
+    const m = markers[el.dataset.id]; if (m && HAS_MAP) { map.setView(m.getLatLng(), 17); m.openPopup(); }
+  });
+}
+
+document.getElementById('upl').onsubmit = async e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const key = f.get('key'); f.delete('key');
+  if (!f.get('lat')) { f.delete('lat'); f.delete('lon'); }
+  const out = document.getElementById('result');
+  out.textContent = 'Tahlil qilinmoqda…';
+  const r = await fetch('/api/v1/frames', { method:'POST', body:f, headers:{ 'X-API-Key': key } });
+  const j = await r.json();
+  if (!r.ok) { out.textContent = 'Xato: ' + (j.detail || r.status); return; }
+  out.innerHTML = `<div class="small">${j.detections.length} ta reklama topildi: ` +
+    j.detections.map(d => `<span style="color:${({illegal:'#ef4444',warning:'#f59e0b',exempt:'#60a5fa'})[d.status]||'#22c55e'}">${esc(d.category_uz)} — ${esc(d.reason_uz)}${d.ocr_text ? ' «' + esc(d.ocr_text) + '»' : ''}</span>`).join(', ') +
+    `</div><img src="${j.image}">`;
+  refresh();
+};
+
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>

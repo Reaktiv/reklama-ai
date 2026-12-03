@@ -1,0 +1,24 @@
+# Pi yoqilishi bilan 2 kamerali klientni avtomatik ishga tushirish.
+# O'rnatish:
+#   1) User=, WorkingDirectory=, ExecStart= dagi "pi" ni Pi Imager'da bergan foydalanuvchi nomingizga almashtiring
+#      (server IP: Victus 192.168.137.82, port 8001)
+#   2) sudo cp reklama-client.service /etc/systemd/system/
+#   3) sudo systemctl daemon-reload && sudo systemctl enable --now reklama-client
+#   Loglar: journalctl -u reklama-client -f
+# Mashinada (ko'chada) ishlatganda --lat/--lon ni olib tashlab, --require-gps qo'shing.
+[Unit]
+Description=Noqonuniy reklama - 2 kamerali klient
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=pi
+WorkingDirectory=/home/pi/reklama-ai/hardware/raspberry
+Environment=DEVICE_API_KEY=hakaton-secret
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/pi/reklama-ai/hardware/raspberry/.venv/bin/python client.py --server http://192.168.137.82:8001 --camera-id pi-01 --cams old=auto,orqa=auto --gps auto --lat 41.3111 --lon 69.2797
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

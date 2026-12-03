@@ -1,0 +1,11 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+python-multipart>=0.0.9
+numpy>=1.26
+opencv-python-headless>=4.9
+# AI (YOLO / YOLO-World). GPU bo'lmasa ham CPU da ishlaydi.
+ultralytics>=8.3
+# YOLO-World matn modeli uchun (birinchi ishga tushishda CLIP og'irliklari yuklanadi)
+clip @ git+https://github.com/ultralytics/CLIP.git
+# OCR (ixtiyoriy, biri yetarli): pytesseract + apt tesseract-ocr-uzb ... yoki easyocr
+# pytesseract>=0.3
