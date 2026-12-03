@@ -1,0 +1,999 @@
+<!doctype html>
+<html lang="uz">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D simulyatsiya</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: build sheet + live demo for a hackathon jury
+   IDEA one white foamex box with four windows, riding a city bus and watching all four sides of the street
+   PICTURE the 3D box on a bus roof (explodes into numbered panels); a second tab drives the bus with four camera feeds
+   COLOUR white ground, black ink, metro red (illegal/cut), green (legal), blue (data/selection), amber (pending)
+   TYPE Figtree 800 + Figtree
+   LAYOUT laptop: header + tabs, 3D view + 380px panel; below, full-width build bands. Phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#5b636e,#9aa4b1);--line:light-dark(#e3e6ea,#262c35);--panel:light-dark(#f6f7f9,#151a21);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--view:light-dark(#e9eef3,#121821);--foam:light-dark(#fbfbf8,#20262e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;margin:0}
+a{color:var(--blue)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding:14px max(2vw,16px,env(safe-area-inset-right,0px)) 12px max(2vw,16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+h1{font-size:clamp(26px,3vw,38px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+.sub{color:var(--mute);margin:4px 0 0;font-size:15px}
+.tabs{display:flex;gap:4px;margin-left:auto;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
+.tabs button{border:0;background:none;color:var(--ink);font:600 15px Figtree,sans-serif;padding:10px 18px;border-radius:999px;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:clamp(560px,calc(100svh - 96px),880px)}
+#view{position:relative;background:var(--view);overflow:hidden}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none}
+.num{position:absolute;transform:translate(-50%,-50%);min-width:30px;height:24px;padding:0 6px;border-radius:12px;background:var(--blue);color:#fff;font:700 13px Figtree,sans-serif;display:flex;align-items:center;justify-content:center;pointer-events:auto;cursor:pointer;border:2px solid #fff}
+.num.sel{background:var(--ink);color:var(--bg)}
+#pip{position:absolute;left:12px;bottom:12px;pointer-events:none}
+.hint{position:absolute;right:12px;top:12px;background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--mute)}
+aside{border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:16px}
+h2{font-size:clamp(22px,2.2vw,28px);letter-spacing:-.02em;line-height:1.1;margin:0 0 6px;font-weight:800}
+aside h3{font-size:16px;margin:16px 0 8px;font-weight:800}
+aside h3:first-child{margin-top:0}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.fg{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.fg span{display:block;color:var(--mute);font-size:13px}
+.fg b{font-size:18px;font-weight:800;white-space:nowrap}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}
+input[type=range]{flex:1;accent-color:var(--blue);min-height:32px}
+label.ck{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;min-height:32px}
+button.b,select.b{font:600 14px Figtree,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer}
+button.b.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.b[aria-pressed=true]{border-color:var(--blue);color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.card{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:8px;padding:10px 12px;margin-top:10px}
+.card h4{margin:0 0 2px;font-size:16px}
+.card p{margin:4px 0;font-size:14px}
+.plist{display:grid;gap:3px}
+.plist button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:6px 8px;font:14px Figtree,sans-serif;cursor:pointer;min-height:40px}
+.plist button[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 3px 0 0 var(--blue)}
+.plist .id{font-weight:800;color:var(--blue)}
+.plist .d{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.st{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.st span{display:block;color:var(--mute);font-size:13px}
+.st b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st.r b{color:var(--red)}.st.g b{color:var(--green)}
+.bars{display:grid;gap:5px}
+.bar{display:grid;grid-template-columns:52px minmax(0,1fr) 28px;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:14px;border-radius:3px;background:var(--blue);min-width:2px;transition:width .3s}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.pipe{display:flex;align-items:stretch}
+.pipe div{flex:1;text-align:center;font-size:13px;line-height:1.2;padding:28px 2px 0;position:relative;color:var(--mute)}
+.pipe div::before{content:"";position:absolute;left:0;right:0;top:11px;height:5px;background:var(--line)}
+.pipe div::after{content:"";position:absolute;left:50%;top:5px;width:17px;height:17px;margin-left:-8.5px;border-radius:50%;background:var(--bg);border:4px solid var(--line);transition:all .15s}
+.pipe div.on{color:var(--ink);font-weight:600}
+.pipe div.on::after{border-color:var(--blue);background:var(--blue)}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.log li{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:6px;padding:7px 10px;font-size:13.5px}
+.log li.illegal{border-left-color:var(--red)}.log li.legal{border-left-color:var(--green)}.log li.skip{border-left-color:#8a939e}
+.log .t{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:14px}
+.log .m{color:var(--mute);font-variant-numeric:tabular-nums}
+.note2{color:var(--mute);font-size:13px;margin:6px 0 0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--mute);max-width:72ch;margin:0 0 16px}
+.scroll{overflow-x:auto}
+.sheetbox{min-width:760px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+.sheetbox svg{display:block;width:100%;height:auto}
+#sheetSvg rect.sheet{fill:none;stroke:var(--mute);stroke-width:1;stroke-dasharray:6 4}
+#sheetSvg .cut{fill:var(--foam);stroke:var(--ink);stroke-width:1.1}
+#sheetSvg .hole{fill:var(--panel);stroke:var(--red);stroke-width:1}
+#sheetSvg .lbl{font:700 11px Figtree,sans-serif;fill:var(--blue)}
+#sheetSvg .dim{font:600 9px Figtree,sans-serif;fill:var(--mute)}
+#sheetSvg .pc{cursor:pointer}
+#sheetSvg .pc:hover .cut{stroke:var(--blue)}
+#sheetSvg .pc.on .cut{fill:color-mix(in srgb,var(--blue) 18%,var(--foam));stroke:var(--blue);stroke-width:2}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:14px}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.on td{background:color-mix(in srgb,var(--blue) 10%,transparent)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 32px}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 0 52px;min-height:40px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--bg);font:800 17px Figtree,sans-serif;display:flex;align-items:center;justify-content:center}
+ol.steps b{display:block;font-size:17px;margin-bottom:2px}
+ol.steps p{margin:0;color:var(--mute);font-size:15px}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.note b{display:block;font-size:17px;margin-bottom:4px}
+.note p{margin:0;font-size:15px;color:var(--mute)}
+.tools{font-size:15px;color:var(--mute);margin-top:12px}
+@media(max-width:1000px){.notes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.app{grid-template-columns:1fr;height:auto}#view{height:62svh;min-height:380px}aside{border-left:0;border-top:1px solid var(--line)}.cols{grid-template-columns:1fr}ol.steps{grid-template-columns:1fr}.tabs{margin-left:0}}
+@media(max-width:600px){.notes{grid-template-columns:1fr}table{font-size:13px}th,td{padding:6px 4px}.hint{display:none}}
+/* embedded in the pitch page: dark, simulation first, no build bands */
+:root,:root[data-theme=light]{color-scheme:dark}
+header>div:first-child,.band{display:none}
+header{padding:8px 12px;border-bottom:1px solid var(--line)}
+.tabs{margin-left:0}
+.app{height:calc(100svh - 70px);min-height:420px}
+@media(max-width:860px){.app{height:auto}#view{height:58svh;min-height:300px}}
+</style>
+
+<header>
+  <div>
+    <h1>4 kamerali korpus · v4</h1>
+    <p class="sub">Avtobus va yengil mashina tomi uchun, 4 tomonga qaragan kameralar. Oldingi versiyalar: <a href="https://claude.ai/artifact/DFv23HfW1wcSdqwpr3xYts">v1</a> · <a href="https://claude.ai/artifact/NiUsvGRDsd4jqmMFQ127oH">v2</a> · <a href="https://claude.ai/artifact/2XdcZoP2cHcQYzDpfz42NQ">v3</a></p>
+  </div>
+  <div class="tabs" role="tablist">
+    <button id="tDev" role="tab" aria-selected="true">3D korpus</button>
+    <button id="tSim" role="tab" aria-selected="false">Avtobus simulyatsiyasi</button>
+  </div>
+</header>
+
+<div class="app">
+  <div id="view">
+    <canvas id="c"></canvas>
+    <div id="labels"></div>
+    <canvas id="pip" hidden></canvas>
+    <div class="hint" id="hint">Aylantiring, detal yoki raqamni bosing</div>
+  </div>
+  <aside>
+    <section id="pDev">
+      <div class="figs">
+        <div class="fg"><span>Tashqi o'lcham</span><b>360×360×120 mm</b></div>
+        <div class="fg"><span>Kameralar</span><b>4 ta, 4 tomonga</b></div>
+        <div class="fg"><span>Foamex 5 mm list</span><b>1200×500 mm</b></div>
+        <div class="fg"><span>To'liq og'irligi</span><b>≈ 3 kg</b></div>
+      </div>
+      <h3>Yig'ish</h3>
+      <div class="row"><span style="font-size:14px">Yig'ilgan</span><input type="range" id="explode" min="0" max="1" step="0.01" value="0" aria-label="Detallarga ajratish"><span style="font-size:14px">Ajratilgan</span></div>
+      <div class="row">
+        <button class="b pri" id="bAnim">Yig'ilishini ko'rsatish</button>
+        <label class="ck"><input type="checkbox" id="ckLid"> Qopqoqni ochish</label>
+        <label class="ck"><input type="checkbox" id="ckGlass"> Devorlar shaffof</label>
+        <label class="ck"><input type="checkbox" id="ckNum" checked> Raqamlar</label>
+      </div>
+      <div class="card" id="card"></div>
+      <h3>Detallar</h3>
+      <div class="plist" id="plist"></div>
+    </section>
+
+    <section id="pSim" hidden>
+      <h3>Boshqaruv</h3>
+      <div class="seg">
+        <button class="b pri" id="bPlay">Pauza</button>
+        <select class="b" id="speed" aria-label="Tezlik"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select>
+        <button class="b" id="bReset">Qaytadan</button>
+      </div>
+      <div class="seg" style="margin-top:6px">
+        <button class="b" data-veh="bus" aria-pressed="true">Avtobus</button>
+        <button class="b" data-veh="car" aria-pressed="false">Yengil mashina</button>
+      </div>
+      <div class="seg" style="margin-top:6px">
+        <button class="b" data-cams="4" aria-pressed="true">4 kamera</button>
+        <button class="b" data-cams="1" aria-pressed="false">Faqat old kamera</button>
+      </div>
+      <div class="seg" style="margin-top:6px">
+        <button class="b" data-v="chase" aria-pressed="true">Orqadan</button>
+        <button class="b" data-v="side" aria-pressed="false">Yondan</button>
+        <button class="b" data-v="top" aria-pressed="false">Tepadan</button>
+      </div>
+      <h3>Natijalar</h3>
+      <div class="stats">
+        <div class="st"><span>Masofa</span><b id="sDist">0 m</b></div>
+        <div class="st"><span>km/soat</span><b id="sSpd">0</b></div>
+        <div class="st"><span>Kadrlar</span><b id="sFr">0</b></div>
+        <div class="st"><span>Topildi</span><b id="sAd">0</b></div>
+        <div class="st r"><span>Noqonuniy</span><b id="sIl">0</b></div>
+        <div class="st g"><span>Qonuniy</span><b id="sLe">0</b></div>
+      </div>
+      <h3>Qaysi kamera birinchi topdi</h3>
+      <div class="bars" id="bars"></div>
+      <p class="note2" id="missNote"></p>
+      <h3>Ma'lumot yo'li</h3>
+      <div class="pipe" id="pipe"><div>4 kadr + GPS</div><div>4G</div><div>AI (YOLO)</div><div>Qoidalar</div><div>Xarita</div></div>
+      <p class="note2">Har 15 m da 4 ta kamera bir vaqtda suratga oladi. Bekatda turganda kadr olinmaydi.</p>
+      <h3>Server jurnali</h3>
+      <ul class="log" id="log"></ul>
+      <p class="note2">Ko'cha, reklamalar va ruxsatnomalar namuna uchun to'qib chiqarilgan.</p>
+    </section>
+  </aside>
+</div>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Nega 4 kamera va nega avtobus</h2>
+    <div class="notes">
+      <div class="note"><b>Teskari qaragan reklamalar</b><p>Bilbordlarning yarmi qarama-qarshi yo'nalishdagi haydovchilarga qaraydi. Old kamera ularning faqat orqa tomonini ko'radi, ularni orqa va yon kameralar ushlaydi. Simulyatsiyada "Faqat old kamera" ni yoqib farqni ko'ring.</p></div>
+      <div class="note"><b>Yon tomondagi peshlavha va plakatlar</b><p>Devordagi plakat va do'kon peshlavhasi yo'lga tik turadi, ularni yon kameralar to'g'ridan-to'g'ri ko'radi. Yon kameralar keng burchakli (≈120°) bo'lishi kerak, aks holda 15 m oraliqda bo'shliq qoladi.</p></div>
+      <div class="note"><b>Avtobus kunda butun marshrutni aylanadi</b><p>Bitta avtobus bir kunda 150–250 km yo'l bosadi va har kuni bir xil ko'chalardan o'tadi. Yangi o'rnatilgan reklama 1 kun ichida topiladi, alohida mashina va haydovchi kerak emas.</p></div>
+      <div class="note"><b>24V quvvat</b><p>Avtobuslarda tarmoq 24V, yengil mashinada 12V. Ichkaridagi 8–36V → 5V 5A pasaytirgich ikkalasida ham ishlaydi. Kabel saqlagich (3A) orqali o't oldirish kalitidan keyin ulanadi.</p></div>
+      <div class="note"><b>Avtobus tomiga mahkamlash</b><p>Ko'p avtobuslarning tomi alyuminiy yoki plastik, magnit yopishmaydi. Avtobusda P10 tagliklar 4 ta M6 bolt va pereklyopka-gayka (rivnut) bilan tom relsi yoki metall plastinkaga buraladi. Po'lat tomli yengil mashinada 4 ta magnit yetarli.</p></div>
+      <div class="note"><b>Balandlik</b><p>Avtobus tomida kameralar ~3.2 m balandda bo'ladi. Ular yengil mashinalar ustidan ko'radi va to'xtab turgan mashinalar orqasidagi stend va bannerlarni ham suratga oladi. Kadrning tom tushgan pastki qismini dastur kesib tashlaydi.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>44 ta detal bitta 1200×500 mm listga sig'adi</h2>
+    <p class="lead">Chiqindi taxminan 21%. Detalni bossangiz, u 3D modelda ham belgilanadi. Uyda printerda chiqarish uchun A4 varaqlarga bo'lingan 1:1 PDF, lazer yoki CNC kesish uchun 1:1 SVG fayl bor.</p>
+    <div class="scroll"><div class="sheetbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 1212 512" id="sheetSvg" role="img" aria-label="Foamex kesish chizmasi">
+<rect class="sheet" x="0" y="0" width="1200" height="500"/>
+<g class="pc" data-id="P1">
+<path class="cut" d="M370 5h320v320h-320Z"/>
+<circle class="hole" cx="410" cy="65" r="3.5"/>
+<circle class="hole" cx="410" cy="265" r="3.5"/>
+<circle class="hole" cx="650" cy="65" r="3.5"/>
+<circle class="hole" cx="650" cy="265" r="3.5"/>
+<circle class="hole" cx="490" cy="115" r="3.0"/>
+<circle class="hole" cx="510" cy="115" r="3.0"/>
+<circle class="hole" cx="530" cy="115" r="3.0"/>
+<circle class="hole" cx="550" cy="115" r="3.0"/>
+<circle class="hole" cx="570" cy="115" r="3.0"/>
+<circle class="hole" cx="490" cy="215" r="3.0"/>
+<circle class="hole" cx="510" cy="215" r="3.0"/>
+<circle class="hole" cx="530" cy="215" r="3.0"/>
+<circle class="hole" cx="550" cy="215" r="3.0"/>
+<circle class="hole" cx="570" cy="215" r="3.0"/>
+<text class="lbl" x="530.0" y="165.0" text-anchor="middle">P1 Taban</text>
+<text class="dim" x="530.0" y="175.0" text-anchor="middle">320 × 320 mm</text>
+</g>
+<g class="pc" data-id="P2">
+<path class="cut" d="M695 5h320v110h-320Z"/>
+<rect class="hole" x="815" y="30" width="80" height="50"/>
+<text class="lbl" x="855.0" y="103" text-anchor="middle">P2 Old devor</text>
+<text class="dim" x="855.0" y="113" text-anchor="middle">320 × 110 mm</text>
+</g>
+<g class="pc" data-id="P3">
+<path class="cut" d="M695 120h320v110h-320Z"/>
+<rect class="hole" x="815" y="145" width="80" height="50"/>
+<circle class="hole" cx="960" cy="155" r="19.0"/>
+<circle class="hole" cx="944" cy="139" r="1.75"/>
+<circle class="hole" cx="976" cy="139" r="1.75"/>
+<circle class="hole" cx="944" cy="171" r="1.75"/>
+<circle class="hole" cx="976" cy="171" r="1.75"/>
+<circle class="hole" cx="745" cy="205" r="6.25"/>
+<text class="lbl" x="775" y="175.0" text-anchor="middle">P3 Orqa devor</text>
+<text class="dim" x="775" y="185.0" text-anchor="middle">320 × 110 mm</text>
+</g>
+<g class="pc" data-id="P4">
+<path class="cut" d="M695 235h310v110h-310Z"/>
+<rect class="hole" x="810" y="260" width="80" height="50"/>
+<text class="lbl" x="850.0" y="290.0" text-anchor="middle">P4 Yon devor</text>
+<text class="dim" x="850.0" y="300.0" text-anchor="middle">310 × 110 mm</text>
+</g>
+<g class="pc" data-id="P4">
+<path class="cut" d="M695 350h310v110h-310Z"/>
+<rect class="hole" x="810" y="375" width="80" height="50"/>
+<text class="lbl" x="850.0" y="405.0" text-anchor="middle">P4 Yon devor</text>
+<text class="dim" x="850.0" y="415.0" text-anchor="middle">310 × 110 mm</text>
+</g>
+<g class="pc" data-id="P5">
+<path class="cut" d="M5 5h360v360h-360Z"/>
+<circle class="hole" cx="40" cy="40" r="2.25"/>
+<circle class="hole" cx="40" cy="330" r="2.25"/>
+<circle class="hole" cx="330" cy="40" r="2.25"/>
+<circle class="hole" cx="330" cy="330" r="2.25"/>
+<text class="lbl" x="185.0" y="185.0" text-anchor="middle">P5 Qopqoq</text>
+<text class="dim" x="185.0" y="195.0" text-anchor="middle">360 × 360 mm</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M330 470h20v20h-20Z"/>
+<circle class="hole" cx="340" cy="480" r="2.25"/>
+<text class="dim" x="340.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M355 470h20v20h-20Z"/>
+<circle class="hole" cx="365" cy="480" r="2.25"/>
+<text class="dim" x="365.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M380 470h20v20h-20Z"/>
+<circle class="hole" cx="390" cy="480" r="2.25"/>
+<text class="dim" x="390.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M405 470h20v20h-20Z"/>
+<circle class="hole" cx="415" cy="480" r="2.25"/>
+<text class="dim" x="415.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M430 470h20v20h-20Z"/>
+<circle class="hole" cx="440" cy="480" r="2.25"/>
+<text class="dim" x="440.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M455 470h20v20h-20Z"/>
+<circle class="hole" cx="465" cy="480" r="2.25"/>
+<text class="dim" x="465.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M480 470h20v20h-20Z"/>
+<circle class="hole" cx="490" cy="480" r="2.25"/>
+<text class="dim" x="490.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M505 470h20v20h-20Z"/>
+<circle class="hole" cx="515" cy="480" r="2.25"/>
+<text class="dim" x="515.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M530 470h20v20h-20Z"/>
+<circle class="hole" cx="540" cy="480" r="2.25"/>
+<text class="dim" x="540.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M555 470h20v20h-20Z"/>
+<circle class="hole" cx="565" cy="480" r="2.25"/>
+<text class="dim" x="565.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M580 470h20v20h-20Z"/>
+<circle class="hole" cx="590" cy="480" r="2.25"/>
+<text class="dim" x="590.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M605 470h20v20h-20Z"/>
+<circle class="hole" cx="615" cy="480" r="2.25"/>
+<text class="dim" x="615.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M630 470h20v20h-20Z"/>
+<circle class="hole" cx="640" cy="480" r="2.25"/>
+<text class="dim" x="640.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M655 470h20v20h-20Z"/>
+<circle class="hole" cx="665" cy="480" r="2.25"/>
+<text class="dim" x="665.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M680 470h20v20h-20Z"/>
+<circle class="hole" cx="690" cy="480" r="2.25"/>
+<text class="dim" x="690.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M705 470h20v20h-20Z"/>
+<circle class="hole" cx="715" cy="480" r="2.25"/>
+<text class="dim" x="715.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P7a">
+<path class="cut" d="M1020 5h100v50h-100Z"/>
+<text class="lbl" x="1070.0" y="30.0" text-anchor="middle">P7a</text>
+<text class="dim" x="1070.0" y="40.0" text-anchor="middle">100×50</text>
+</g>
+<g class="pc" data-id="P7a">
+<path class="cut" d="M1020 60h100v50h-100Z"/>
+<text class="lbl" x="1070.0" y="85.0" text-anchor="middle">P7a</text>
+<text class="dim" x="1070.0" y="95.0" text-anchor="middle">100×50</text>
+</g>
+<g class="pc" data-id="P7a">
+<path class="cut" d="M1020 115h100v50h-100Z"/>
+<text class="lbl" x="1070.0" y="140.0" text-anchor="middle">P7a</text>
+<text class="dim" x="1070.0" y="150.0" text-anchor="middle">100×50</text>
+</g>
+<g class="pc" data-id="P7a">
+<path class="cut" d="M1020 170h100v50h-100Z"/>
+<text class="lbl" x="1070.0" y="195.0" text-anchor="middle">P7a</text>
+<text class="dim" x="1070.0" y="205.0" text-anchor="middle">100×50</text>
+</g>
+<g class="pc" data-id="P7b">
+<path class="cut" d="M1020 225h100v40h-100Z"/>
+<text class="lbl" x="1070.0" y="245.0" text-anchor="middle">P7b</text>
+<text class="dim" x="1070.0" y="255.0" text-anchor="middle">100×40</text>
+</g>
+<g class="pc" data-id="P7b">
+<path class="cut" d="M1020 270h100v40h-100Z"/>
+<text class="lbl" x="1070.0" y="290.0" text-anchor="middle">P7b</text>
+<text class="dim" x="1070.0" y="300.0" text-anchor="middle">100×40</text>
+</g>
+<g class="pc" data-id="P7b">
+<path class="cut" d="M1020 315h100v40h-100Z"/>
+<text class="lbl" x="1070.0" y="335.0" text-anchor="middle">P7b</text>
+<text class="dim" x="1070.0" y="345.0" text-anchor="middle">100×40</text>
+</g>
+<g class="pc" data-id="P7b">
+<path class="cut" d="M1020 360h100v40h-100Z"/>
+<text class="lbl" x="1070.0" y="380.0" text-anchor="middle">P7b</text>
+<text class="dim" x="1070.0" y="390.0" text-anchor="middle">100×40</text>
+</g>
+<g class="pc" data-id="P7c">
+<path class="cut" d="M1125 5h40L1125 45Z"/>
+<text class="lbl" x="1137.0" y="17.8" text-anchor="middle">P7c</text>
+</g>
+<g class="pc" data-id="P7c">
+<path class="cut" d="M1125 50h40L1125 90Z"/>
+<text class="lbl" x="1137.0" y="62.8" text-anchor="middle">P7c</text>
+</g>
+<g class="pc" data-id="P7c">
+<path class="cut" d="M1125 95h40L1125 135Z"/>
+<text class="lbl" x="1137.0" y="107.8" text-anchor="middle">P7c</text>
+</g>
+<g class="pc" data-id="P7c">
+<path class="cut" d="M1125 140h40L1125 180Z"/>
+<text class="lbl" x="1137.0" y="152.8" text-anchor="middle">P7c</text>
+</g>
+<g class="pc" data-id="P7c">
+<path class="cut" d="M1125 185h40L1125 225Z"/>
+<text class="lbl" x="1137.0" y="197.8" text-anchor="middle">P7c</text>
+</g>
+<g class="pc" data-id="P7c">
+<path class="cut" d="M1125 230h40L1125 270Z"/>
+<text class="lbl" x="1137.0" y="242.8" text-anchor="middle">P7c</text>
+</g>
+<g class="pc" data-id="P7c">
+<path class="cut" d="M1125 275h40L1125 315Z"/>
+<text class="lbl" x="1137.0" y="287.8" text-anchor="middle">P7c</text>
+</g>
+<g class="pc" data-id="P7c">
+<path class="cut" d="M1125 320h40L1125 360Z"/>
+<text class="lbl" x="1137.0" y="332.8" text-anchor="middle">P7c</text>
+</g>
+<g class="pc" data-id="P8">
+<path class="cut" d="M330 370h120v90h-120Z"/>
+<circle class="hole" cx="361" cy="390.5" r="1.35"/>
+<circle class="hole" cx="419" cy="390.5" r="1.35"/>
+<circle class="hole" cx="361" cy="439.5" r="1.35"/>
+<circle class="hole" cx="419" cy="439.5" r="1.35"/>
+<text class="lbl" x="390.0" y="415.0" text-anchor="middle">P8</text>
+<text class="dim" x="390.0" y="425.0" text-anchor="middle">120×90</text>
+</g>
+<g class="pc" data-id="P9a">
+<path class="cut" d="M455 370h70v45h-70Z"/>
+<text class="lbl" x="490.0" y="392.5" text-anchor="middle">P9a</text>
+<text class="dim" x="490.0" y="402.5" text-anchor="middle">70×45</text>
+</g>
+<g class="pc" data-id="P9b">
+<path class="cut" d="M530 370h45L530 430Z"/>
+<text class="lbl" x="543.5" y="389.2" text-anchor="middle">P9b</text>
+</g>
+<g class="pc" data-id="P9b">
+<path class="cut" d="M580 370h45L580 430Z"/>
+<text class="lbl" x="593.5" y="389.2" text-anchor="middle">P9b</text>
+</g>
+<g class="pc" data-id="P10">
+<path class="cut" d="M5 370h320v60h-320Z"/>
+<circle class="hole" cx="65" cy="400" r="3.5"/>
+<circle class="hole" cx="265" cy="400" r="3.5"/>
+<text class="lbl" x="165.0" y="400.0" text-anchor="middle">P10</text>
+<text class="dim" x="165.0" y="410.0" text-anchor="middle">320×60</text>
+</g>
+<g class="pc" data-id="P10">
+<path class="cut" d="M5 435h320v60h-320Z"/>
+<circle class="hole" cx="65" cy="465" r="3.5"/>
+<circle class="hole" cx="265" cy="465" r="3.5"/>
+<text class="lbl" x="165.0" y="465.0" text-anchor="middle">P10</text>
+<text class="dim" x="165.0" y="475.0" text-anchor="middle">320×60</text>
+</g>
+</svg></div></div>
+    <div class="legend"><span><i style="border-color:var(--ink)"></i>kesish konturi</span><span><i style="border-color:var(--red)"></i>teshik yoki o'yiq</span><span><i style="border-color:var(--mute);border-top-style:dashed"></i>list chegarasi</span><span>O'lchamlar mm da, kesishlar orasida 3–5 mm zahira</span></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap cols">
+    <div>
+      <h2>Detallar ro'yxati</h2>
+      <div class="scroll"><table id="cutTable"><thead><tr><th>№</th><th>Detal</th><th>O'lcham, mm</th><th>Soni</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div>
+      <h2>Elektronika va materiallar</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>Nima</th><th>Soni</th></tr></thead>
+        <tbody>
+          <tr><td>Raspberry Pi 4 (4 GB), o'z korpusi va fani bilan</td><td class="n">1</td></tr>
+          <tr><td>USB kamera 1080p, ≈66° (old va orqa)</td><td class="n">2</td></tr>
+          <tr><td>USB kamera 1080p, keng burchak ≈120° (yonlar)</td><td class="n">2</td></tr>
+          <tr><td>4G Wi-Fi router (MiFi), USB dan quvvatlanadi</td><td class="n">1</td></tr>
+          <tr><td>DC-DC pasaytirgich 8–36V → 5V 5A, USB chiqishli</td><td class="n">1</td></tr>
+          <tr><td>GPS NEO-6M moduli</td><td class="n">1</td></tr>
+          <tr><td>Fan 40×40×10 mm, 5V + 4 ta M3×16</td><td class="n">1</td></tr>
+          <tr><td>Oq foamex 5 mm, 1200×500</td><td class="n">1 list</td></tr>
+          <tr><td>Polikarbonat 2 mm, 100×70 (oynalar)</td><td class="n">4</td></tr>
+          <tr><td>PG7 sal'nik, saqlagich 3A va 2×0.75 mm² kabel</td><td class="n">1 to'plam</td></tr>
+          <tr><td>M4×30 bolt + gayka (qopqoq)</td><td class="n">4</td></tr>
+          <tr><td>Magnit D43 M6 (mashina) yoki M6 bolt + rivnut (avtobus)</td><td class="n">4</td></tr>
+          <tr><td>PVX yelimi, oq silikon, zichlovchi lenta 10×3 mm (1.5 m), to'r</td><td class="n">1 to'plam</td></tr>
+        </tbody>
+      </table></div>
+      <p class="tools"><b style="color:var(--ink)">Nega MiFi router:</b> Pi 4 da 4 ta USB port bor va ularning to'rttasini ham kameralar egallaydi. Router Wi-Fi orqali ulanadi va USB port talab qilmaydi.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>Yig'ish tartibi: 10 qadam, taxminan 4–5 soat</h2>
+    <p class="lead">Kesish va qutini yelimlash v3 dagi bilan bir xil. Farqi: 4 ta oyna, 4 ta kamera tokchasi va quvvat qismi.</p>
+    <ol class="steps">
+      <li><b>Shablonni chop eting</b><p>A4 PDF ni 100% masshtabda chop eting (14 varaq), 50 mm kvadratni chizg'ich bilan tekshiring. Varaqlarni yopishtirib, foamexga qotiring yoki SVG ni lazer kesishga bering.</p></li>
+      <li><b>Kesing va teshiklarni oching</b><p>Metall chizg'ich bo'ylab 3–4 marta yengil kesib, sindiring. 4 ta 80×50 oyna, Ø38 fan, Ø12.5 sal'nik va taban teshiklari.</p></li>
+      <li><b>Qutini yelimlang</b><p>P1 taban ustiga P2 old va P3 orqa devor, ular orasiga ikkita P4 yon devor qo'yiladi. 90° ni burchak bilan tekshirib, qisib turing.</p></li>
+      <li><b>Burchak ustunlari</b><p>P6 kvadratlaridan 4 ta 20 mm ustun yasang, pastiga M4 gayka (epoksi). Ichki yuqori burchaklarga, devor qirrasi bilan tekis yopishtiring.</p></li>
+      <li><b>Oynalar va germetik</b><p>4 ta oynani ichkaridan polikarbonat bilan yoping, hamma choklarga silikon surting. Havo kirish teshiklariga ichkaridan to'r yopishtiring.</p></li>
+      <li><b>4 ta kamera tokchasi</b><p>Har biri P7a tik, P7b asos va 2 ta P7c dan iborat. Asosni devorga taqab, oyna markaziga to'g'ri qilib yopishtiring. Linza shishaga 2–3 mm qolsin.</p></li>
+      <li><b>Quvvat qismi</b><p>Sal'nikdan kirgan 12/24V kabel pasaytirgichning kirishiga ulanadi. Chiqishidan Pi ga USB-C, MiFi routerga esa USB kabel boradi. Pasaytirgichni avval multimetr bilan 5.1V ga sozlang.</p></li>
+      <li><b>Pi, kameralar, fan</b><p>P8 plitasini markazga yopishtiring, Pi ni stoykalarga qo'ying. Old va orqa kamerani ko'k USB3 portlarga, yon kameralarni USB2 ga ulang. Fan havoni tashqariga haydasin.</p></li>
+      <li><b>Qopqoq</b><p>P5 ostiga GPS modulini antennasi yuqoriga qaratib yopishtiring. Devor qirralariga zichlovchi lenta yopishtirib, qopqoqni 4 ta M4 bilan burang.</p></li>
+      <li><b>O'rnatish va sinov</b><p>Bo'sh qutini dush ostida tekshiring. Avtobusda P10 tagliklarni M6 bolt va rivnut bilan mahkamlang, mashinada magnitlar yetarli. 4 ta kamera <code>v4l2-ctl --list-devices</code> da ko'rinishini tekshiring.</p></li>
+    </ol>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const PANELS=[{"id": "P1", "name": "Taban", "w": 320, "h": 320, "shape": "rect", "f": [{"t": "c", "x": 40, "y": 60, "d": 7}, {"t": "c", "x": 40, "y": 260, "d": 7}, {"t": "c", "x": 280, "y": 60, "d": 7}, {"t": "c", "x": 280, "y": 260, "d": 7}, {"t": "c", "x": 120, "y": 110, "d": 6}, {"t": "c", "x": 140, "y": 110, "d": 6}, {"t": "c", "x": 160, "y": 110, "d": 6}, {"t": "c", "x": 180, "y": 110, "d": 6}, {"t": "c", "x": 200, "y": 110, "d": 6}, {"t": "c", "x": 120, "y": 210, "d": 6}, {"t": "c", "x": 140, "y": 210, "d": 6}, {"t": "c", "x": 160, "y": 210, "d": 6}, {"t": "c", "x": 180, "y": 210, "d": 6}, {"t": "c", "x": 200, "y": 210, "d": 6}], "note": "4 ta Ø7 magnit/bolt uchun; 10 ta Ø6 havo kirishi (ichkaridan to'r)", "at": [[370, 5]]}, {"id": "P2", "name": "Old devor", "w": 320, "h": 110, "shape": "rect", "f": [{"t": "r", "x": 120, "y": 25, "w": 80, "h": 50}], "note": "80×50 old kamera oynasi", "at": [[695, 5]]}, {"id": "P3", "name": "Orqa devor", "w": 320, "h": 110, "shape": "rect", "f": [{"t": "r", "x": 120, "y": 25, "w": 80, "h": 50}, {"t": "c", "x": 265, "y": 35, "d": 38}, {"t": "c", "x": 249, "y": 19, "d": 3.5}, {"t": "c", "x": 281, "y": 19, "d": 3.5}, {"t": "c", "x": 249, "y": 51, "d": 3.5}, {"t": "c", "x": 281, "y": 51, "d": 3.5}, {"t": "c", "x": 50, "y": 85, "d": 12.5}], "note": "80×50 orqa kamera oynasi, Ø38 fan (+4×Ø3.5), Ø12.5 PG7 sal'nik", "at": [[695, 120]]}, {"id": "P4", "name": "Yon devor", "w": 310, "h": 110, "shape": "rect", "f": [{"t": "r", "x": 115, "y": 25, "w": 80, "h": 50}], "note": "2 dona, har birida 80×50 yon kamera oynasi", "at": [[695, 235], [695, 350]]}, {"id": "P5", "name": "Qopqoq", "w": 360, "h": 360, "shape": "rect", "f": [{"t": "c", "x": 35, "y": 35, "d": 4.5}, {"t": "c", "x": 35, "y": 325, "d": 4.5}, {"t": "c", "x": 325, "y": 35, "d": 4.5}, {"t": "c", "x": 325, "y": 325, "d": 4.5}], "note": "Har tomondan 20 mm chiqib, 4 ta oynaga soyabon bo'ladi; 4×Ø4.5 M4 uchun", "at": [[5, 5]]}, {"id": "P6", "name": "Burchak bloki", "w": 20, "h": 20, "shape": "rect", "f": [{"t": "c", "x": 10, "y": 10, "d": 4.5}], "note": "16 dona: 4 tadan ustma-ust, 4 ta 20 mm ustun", "at": [[330, 470], [355, 470], [380, 470], [405, 470], [430, 470], [455, 470], [480, 470], [505, 470], [530, 470], [555, 470], [580, 470], [605, 470], [630, 470], [655, 470], [680, 470], [705, 470]]}, {"id": "P7a", "name": "Kamera tokchasi (tik)", "w": 100, "h": 50, "shape": "rect", "f": [], "note": "4 dona, har kameraga bittadan", "at": [[1020, 5], [1020, 60], [1020, 115], [1020, 170]]}, {"id": "P7b", "name": "Kamera tokchasi (asos)", "w": 100, "h": 40, "shape": "rect", "f": [], "note": "4 dona, tabanga yelimlanadi", "at": [[1020, 225], [1020, 270], [1020, 315], [1020, 360]]}, {"id": "P7c", "name": "Tokcha uchburchagi", "w": 40, "h": 40, "shape": "tri", "f": [], "note": "8 dona, har tokchaga 2 ta", "at": [[1125, 5], [1125, 50], [1125, 95], [1125, 140], [1125, 185], [1125, 230], [1125, 275], [1125, 320]]}, {"id": "P8", "name": "Pi plitasi", "w": 120, "h": 90, "shape": "rect", "f": [{"t": "c", "x": 31, "y": 20.5, "d": 2.7}, {"t": "c", "x": 89, "y": 20.5, "d": 2.7}, {"t": "c", "x": 31, "y": 69.5, "d": 2.7}, {"t": "c", "x": 89, "y": 69.5, "d": 2.7}], "note": "Raspberry Pi teshiklari 58×49 mm, M2.5 stoykalar", "at": [[330, 370]]}, {"id": "P9a", "name": "Fan soyaboni (tom)", "w": 70, "h": 45, "shape": "rect", "f": [], "note": "Orqa devorga, fan ustiga", "at": [[455, 370]]}, {"id": "P9b", "name": "Fan soyaboni (yon)", "w": 45, "h": 60, "shape": "tri", "f": [], "note": "2 dona", "at": [[530, 370], [580, 370]]}, {"id": "P10", "name": "Mahkamlash tagligi", "w": 320, "h": 60, "shape": "rect", "f": [{"t": "c", "x": 60, "y": 30, "d": 7}, {"t": "c", "x": 260, "y": 30, "d": 7}], "note": "2 dona, taban ostiga, magnit yoki bolt joyida", "at": [[5, 370], [5, 435]]}];
+const $=s=>document.querySelector(s);
+const view=$('#view'),canvas=$('#c'),labelsEl=$('#labels'),pipC=$('#pip');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+function mat(color,o){return new THREE.MeshStandardMaterial(Object.assign({color,roughness:.6,metalness:.1},o||{}))}
+function box(w,h,d,color,o){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),color&&color.isMaterial?color:mat(color,o));m.castShadow=true;m.receiveShadow=true;return m}
+function cyl(rt,rb,h,color,seg,o){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||24),mat(color,o));m.castShadow=true;m.receiveShadow=true;return m}
+function at(m,x,y,z){m.position.set(x,y,z);return m}
+function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
+
+/* ============================ DEVICE SCENE (cm) ============================ */
+const dS=new THREE.Scene();
+dS.add(new THREE.HemisphereLight(0xffffff,0x6b7785,.8));
+const key=new THREE.DirectionalLight(0xffffff,1.1);key.position.set(-35,80,45);key.castShadow=true;key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-60,right:60,top:60,bottom:-60,near:1,far:260});key.shadow.bias=-.0004;dS.add(key);
+const rim=new THREE.DirectionalLight(0xbcd4ff,.35);rim.position.set(60,30,-50);dS.add(rim);
+const dCam=new THREE.PerspectiveCamera(38,1,.5,1200);dCam.position.set(-62,50,66);
+const orbit=new THREE.OrbitControls(dCam,canvas);orbit.target.set(0,6,0);orbit.enableDamping=true;orbit.maxDistance=260;orbit.minDistance=24;orbit.maxPolarAngle=1.52;
+// bus roof context
+dS.add(at(box(320,4,250,0x4d6a8c,{roughness:.32,metalness:.5}),-20,-2,0));
+const ac=at(box(70,14,120,0xd9dde2,{roughness:.5,metalness:.2}),150,7,0);dS.add(ac);
+for(let i=0;i<3;i++)dS.add(at(box(12,.6,90,0x3a3f46),132+i*18,14.4,0));
+dS.add(at(box(60,3,50,0x2a3340,{roughness:.2,metalness:.4}),-70,1.5,70));
+
+const foamM=()=>mat(0xf8f8f4,{roughness:.88,metalness:0});
+const edgeM=new THREE.LineBasicMaterial({color:0x8d96a0});
+const anchors={};
+function anchor(name,parent,x,y,z){const o=new THREE.Object3D();o.position.set(x,y,z);parent.add(o);anchors[name]=o;return o}
+function plateMesh(p,d){
+  d=d||.5;const w=p.w/10,h=p.h/10;const s=new THREE.Shape();
+  if(p.shape==='tri'){s.moveTo(-w/2,h/2);s.lineTo(w/2,h/2);s.lineTo(-w/2,-h/2);s.lineTo(-w/2,h/2)}
+  else{s.moveTo(-w/2,-h/2);s.lineTo(w/2,-h/2);s.lineTo(w/2,h/2);s.lineTo(-w/2,h/2);s.lineTo(-w/2,-h/2)}
+  for(const f of p.f||[]){const hp=new THREE.Path();
+    if(f.t==='c')hp.absarc((f.x-p.w/2)/10,(p.h/2-f.y)/10,f.d/20,0,Math.PI*2,true);
+    else{const x0=(f.x-p.w/2)/10,y0=(p.h/2-f.y)/10;hp.moveTo(x0,y0);hp.lineTo(x0,y0-f.h/10);hp.lineTo(x0+f.w/10,y0-f.h/10);hp.lineTo(x0+f.w/10,y0);hp.lineTo(x0,y0)}
+    s.holes.push(hp)}
+  const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false,curveSegments:24});g.translate(0,0,-d);
+  const m=new THREE.Mesh(g,foamM());m.castShadow=true;m.receiveShadow=true;m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g,30),edgeM));return m;
+}
+function triMesh(a,b){const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(a,0);s.lineTo(0,b);s.lineTo(0,0);const g=new THREE.ExtrudeGeometry(s,{depth:.5,bevelEnabled:false});g.translate(0,0,-.25);const m=new THREE.Mesh(g,foamM());m.castShadow=true;m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),edgeM));return m}
+const PB={};PANELS.forEach(p=>PB[p.id]=p);
+const items={};const explode=[];
+function addItem(id,obj){obj.userData.sel=id;(items[id]=items[id]||[]).push(obj)}
+function reg(id,obj,off){addItem(id,obj);if(off)explode.push({obj,base:obj.position.clone(),off});dS.add(obj);return obj}
+const FLOOR=1.8,WTOP=12.8;
+const inner=new THREE.Group();dS.add(inner);
+const p1=plateMesh(PB.P1);p1.rotation.x=Math.PI/2;p1.position.set(0,1.3,0);inner.add(p1);addItem('P1',p1);
+function wall(id,pos,ry,off){const g=new THREE.Group();g.position.copy(pos);g.rotation.y=ry;g.add(plateMesh(PB[id]));reg(id,g,off);
+  const pc=new THREE.Mesh(new THREE.BoxGeometry(10,7,.2),new THREE.MeshStandardMaterial({color:0x9cc6e6,transparent:true,opacity:.35,roughness:.02,metalness:.3}));pc.position.set(0,.5,-.62);g.add(pc);return g}
+const wy=FLOOR+5.5;
+const front=wall('P2',V3(16,wy,0),Math.PI/2,V3(18,0,0));
+const back=wall('P3',V3(-16,wy,0),-Math.PI/2,V3(-18,0,0));
+const sideA=wall('P4',V3(0,wy,16),0,V3(0,0,18));
+const sideB=wall('P4',V3(0,wy,-16),Math.PI,V3(0,0,-18));
+const wallMeshes=[front,back,sideA,sideB].map(g=>g.children[0]);
+// back wall: fan + hood + gland
+const FL={x:10.5,y:2};
+const fan=new THREE.Group();fan.position.set(FL.x,FL.y,-1.05);back.add(fan);fan.userData.sel='fan';
+fan.add(at(box(4,4,1,0x1b1d21),0,0,0));
+const blades=new THREE.Group();blades.position.z=.52;fan.add(blades);
+for(let i=0;i<7;i++){const b=box(1.5,.5,.06,0x2d3036);b.position.set(Math.cos(i*.9),Math.sin(i*.9),0);b.rotation.z=i*.9;b.rotation.y=.4;blades.add(b)}
+anchor('fan',fan,-2,0,0);
+const hoodG=new THREE.Group();back.add(hoodG);addItem('P9a',hoodG);
+{const t=new THREE.Mesh(new THREE.BoxGeometry(7,.5,4.5),foamM());t.position.set(FL.x,FL.y+2.75,2.25);t.castShadow=true;t.add(new THREE.LineSegments(new THREE.EdgesGeometry(t.geometry),edgeM));hoodG.add(t);
+ for(const dx of[-3.25,3.25]){const m=triMesh(4.5,-6);m.rotation.y=-Math.PI/2;m.position.set(FL.x+dx,FL.y+2.5,0);hoodG.add(m)}}
+items.P9b=[hoodG];
+const GL={x:-11,y:-3};
+const glandG=new THREE.Group();glandG.userData.sel='gland';back.add(glandG);
+{const a=cyl(.75,.9,1.4,0x24272c,6);a.rotation.x=Math.PI/2;a.position.set(GL.x,GL.y,.7);glandG.add(a);const n=cyl(.9,.9,.4,0x24272c,6);n.rotation.x=Math.PI/2;n.position.set(GL.x,GL.y,-.7);glandG.add(n)}
+anchor('glandIn',back,GL.x,GL.y,-.9);anchor('glandOut',back,GL.x,GL.y,1.5);
+// lid
+const lid=new THREE.Group();lid.position.set(0,WTOP+.5,0);lid.rotation.x=-Math.PI/2;
+const p5=plateMesh(PB.P5);lid.add(p5);reg('P5',lid,V3(0,26,0));
+for(const f of PB.P5.f){const b=cyl(.4,.4,.3,0xc9ccd1,6,{metalness:.9,roughness:.25});b.rotation.x=Math.PI/2;b.position.set((f.x-180)/10,(180-f.y)/10,.15);lid.add(b)}
+const gpsWrap=new THREE.Group();gpsWrap.rotation.x=Math.PI/2;gpsWrap.position.set(-6,-5,-1.75);lid.add(gpsWrap);gpsWrap.userData.sel='gps';
+const gps=new THREE.Group();gps.rotation.x=Math.PI;gpsWrap.add(gps);
+gps.add(at(box(3.6,.16,2.6,0x1f4fb5),0,-.5,0));gps.add(at(box(2.5,.45,2.5,0xd8c9a3,{roughness:.5}),.35,-.8,0));
+for(let i=0;i<4;i++){gps.add(at(box(.08,.6,.08,0xd4a93a,{metalness:.9}),-1.65,-.15,-.6+i*.4));anchor('g'+i,gps,-1.65,.15,-.6+i*.4)}
+// corner blocks
+const blocks=[];
+for(const [x,z] of[[-14.5,-14.5],[-14.5,14.5],[14.5,-14.5],[14.5,14.5]]){const g=new THREE.Group();g.position.set(x,WTOP-2,z);
+  for(let i=0;i<4;i++){const m=plateMesh(PB.P6);m.rotation.x=-Math.PI/2;m.position.y=.5+i*.5;g.add(m)}
+  reg('P6',g,V3(Math.sign(x)*4,14,Math.sign(z)*4));blocks.push(g)}
+// doublers + magnets
+for(const x of[-12,12]){const g=new THREE.Group();g.position.set(x,.8,0);const pm=plateMesh(PB.P10);pm.rotation.x=Math.PI/2;const r=new THREE.Group();r.rotation.y=Math.PI/2;r.add(pm);g.add(r);reg('P10',g,V3(0,-5,0))}
+for(const x of[-12,12])for(const z of[-10,10]){const g=new THREE.Group();g.position.set(x,0,z);g.add(at(cyl(2.15,2.15,.8,0x16181b,32,{roughness:.8}),0,.4,0));g.add(at(cyl(.5,.5,.6,0x8d939a,6,{metalness:.8}),0,1,0));reg('mag',g,V3(0,-9,0))}
+// Pi plate
+const p8=plateMesh(PB.P8);p8.rotation.x=Math.PI/2;p8.position.set(-1,FLOOR,2);inner.add(p8);addItem('P8',p8);
+// four camera shelves + cameras
+const CAMS=[{k:'front',n:'Old',yaw:0},{k:'back',n:'Orqa',yaw:Math.PI},{k:'right',n:"O'ng",yaw:-Math.PI/2},{k:'left',n:'Chap',yaw:Math.PI/2}];
+const shelves=[],camGs=[];
+CAMS.forEach((c,i)=>{
+  const sh=new THREE.Group();sh.rotation.y=c.yaw;inner.add(sh);addItem('P7a',sh);shelves.push(sh);
+  const base=plateMesh(PB.P7b);base.rotation.x=Math.PI/2;const r=new THREE.Group();r.rotation.y=Math.PI/2;r.add(base);r.position.set(13.5,FLOOR,0);sh.add(r);
+  const up=plateMesh(PB.P7a);up.rotation.y=Math.PI/2;up.position.set(12,FLOOR+.5+2.5,0);sh.add(up);
+  for(const z of[-4.5,4.75]){const m=triMesh(3.5,3.5);m.rotation.y=0;m.position.set(12,FLOOR+.5,z);sh.add(m)}
+  const cg=new THREE.Group();cg.rotation.y=c.yaw;cg.userData.sel='cam';inner.add(cg);camGs.push(cg);
+  const body=new THREE.Group();body.position.set(13,FLOOR+.5+5+1.45,0);cg.add(body);
+  body.add(at(box(3,2.8,i>1?7:9,0x17191c,{roughness:.45}),0,0,0));body.add(at(box(2.6,.4,i>1?6.6:8.6,0x2b2f35),0,1.5,0));body.add(at(box(.5,1.6,5,0x2b2f35),-1.3,-1.9,0));
+  const lens=cyl(i>1?1.45:1.25,i>1?1.45:1.25,.9,0x0b0c0e,32,{metalness:.6,roughness:.2});lens.rotation.z=Math.PI/2;lens.position.set(1.8,0,0);body.add(lens);
+  const lg=new THREE.Mesh(i>1?new THREE.SphereGeometry(1.05,24,12,0,Math.PI):new THREE.CylinderGeometry(.85,.85,.1,32),mat(0x1d3a7a,{metalness:.9,roughness:.05}));
+  if(i>1){lg.rotation.y=Math.PI/2;lg.position.set(2.2,0,0)}else{lg.rotation.z=Math.PI/2;lg.position.set(2.27,0,0)}body.add(lg);
+  body.add(at(box(.1,.3,.3,0x2bff7a,{emissive:0x2bff7a,emissiveIntensity:.8}),1.52,.7,2.6));
+  anchor('cam'+i,body,-1.5,-1.3,0);
+});
+items.P7b=shelves;items.P7c=shelves;
+// Raspberry Pi (same model as v1-v3)
+function part(){}
+// ---- Raspberry Pi in case
+const pi=new THREE.Group();pi.position.set(-1,2.9,2);
+const pi_tray=at(box(10.2,1.2,7.2,0x1c1f24,{roughness:.8}),0,.6,0);pi.add(pi_tray);
+const pi_board=new THREE.Group();pi_board.position.y=1.2;pi.add(pi_board);
+pi_board.add(at(box(8.5,.16,5.6,0x1f7a3a,{roughness:.7}),0,.08,0));
+pi_board.add(at(box(1.5,.25,1.5,0xb9bdc3,{metalness:.8,roughness:.3}),-.7,.29,.1));
+pi_board.add(at(box(1.0,.2,1.4,0x16181b),1.0,.26,.1));
+pi_board.add(at(box(2.1,1.35,1.6,0xc3c7cc,{metalness:.8,roughness:.35}),3.45,.84,-1.9));
+pi_board.add(at(box(1.75,1.5,1.35,0xc3c7cc,{metalness:.8,roughness:.35}),3.6,.91,-.2));
+const pi_usb3=at(box(1.75,1.5,1.35,0xc3c7cc,{metalness:.8,roughness:.35}),3.6,.91,1.6);pi_board.add(pi_usb3);
+pi_board.add(at(box(.1,1.0,.9,0x1b56d6),4.48,.91,1.6));
+pi_board.add(at(box(.9,.35,.75,0xc3c7cc,{metalness:.8}),-3.0,.33,2.55));
+for(const x of[-1.7,-.5])pi_board.add(at(box(.75,.3,.6,0xc3c7cc,{metalness:.8}),x,.31,2.6));
+pi_board.add(at(box(1.2,.15,1.1,0x777c84,{metalness:.6}),-4.1,-.05,0));
+pi_board.add(at(box(5.1,.25,.55,0x111111),-1.05,.29,-2.46));
+const pi_pinGeo=new THREE.BoxGeometry(.07,.62,.07);const pi_pinMat=mat(0xd4a93a,{metalness:.9,roughness:.25});
+const pi_pins=new THREE.InstancedMesh(pi_pinGeo,pi_pinMat,40);const dm=new THREE.Object3D();
+const pinLocal=n=>{const c=Math.floor((n-1)/2),r=(n-1)%2;return V3(-3.47+c*.254,.6,-2.58+r*.254)};
+for(let n=1;n<=40;n++){const p=pinLocal(n);dm.position.set(p.x,.45,p.z);dm.updateMatrix();pi_pins.setMatrixAt(n-1,dm.matrix)}pi_board.add(pi_pins);
+for(const n of[1,4,6,8,10,14]){const p=pinLocal(n);anchor('pin'+n,pi_board,p.x,.75,p.z)}
+anchor('usb3',pi_board,4.6,.91,1.6);anchor('usbc',pi_board,-3.0,.33,3.0);
+const pi_lid=new THREE.Group();pi.add(pi_lid);
+const pi_shellMat=new THREE.MeshStandardMaterial({color:0xdfe8f0,transparent:true,opacity:.2,depthWrite:false,roughness:.1});
+const pi_shell=new THREE.Mesh(new THREE.BoxGeometry(10.2,3,7.2),pi_shellMat);pi_shell.position.y=2.7;pi_lid.add(pi_shell);
+const pi_edges=new THREE.LineSegments(new THREE.EdgesGeometry(pi_shell.geometry),new THREE.LineBasicMaterial({color:0x8a96a3}));pi_edges.position.copy(pi_shell.position);pi_lid.add(pi_edges);
+const pi_fan=new THREE.Group();pi_fan.position.set(-.7,4.5,.1);pi_lid.add(pi_fan);
+pi_fan.add(at(box(3.4,.7,3.4,0x15171a),0,0,0));
+const pi_blades=new THREE.Group();pi_blades.position.y=.42;pi_fan.add(pi_blades);
+pi_blades.add(cyl(.5,.5,.2,0x2a2d31));
+for(let i=0;i<7;i++){const b=box(1.35,.06,.45,0x30343a);b.position.set(Math.cos(i*.9)*.85,0,Math.sin(i*.9)*.85);b.rotation.y=-i*.9;b.rotation.x=.35;pi_blades.add(b)}
+anchor('pifan',pi_fan,-1.7,0,0);
+anchor('L_pi',pi,0,7,0);anchor('Lpicase',pi,0,7,0);
+part('pi',pi,{name:'Raspberry Pi 4',color:'#1f7a3a',what:'Asosiy kompyuter, 2–4 GB RAM, microSD kartada Raspberry Pi OS.',job:'client.py ishlaydi: kameradan kadr oladi, GPS koordinatasini qo’shadi va har 15 m da serverga yuboradi. Internet uzilsa kadrlar diskdagi navbatda kutadi.',link:'USB kamera, GPS (UART), pi_fan (5V) va quvvat shu yerga ulanadi.'});
+
+inner.add(pi);pi.userData.sel='pi';
+anchor('u0',pi_board,4.6,1.3,1.6);anchor('u1',pi_board,4.6,1.3,-.2);anchor('u2',pi_board,4.6,.5,1.6);anchor('u3',pi_board,4.6,.5,-.2);
+for(const f of PB.P8.f)inner.add(at(cyl(.22,.22,.6,0xc9a64a,6,{metalness:.8}),-1+(f.x-60)/10,FLOOR+.3,2-(f.y-45)/10));
+// DC-DC buck converter
+const buck=new THREE.Group();buck.position.set(-9,FLOOR,-9.5);buck.userData.sel='buck';inner.add(buck);
+buck.add(at(box(6,.16,4,0x1b4fa8),0,.6,0));for(const [x,z] of[[-2.6,-1.6],[2.6,-1.6],[-2.6,1.6],[2.6,1.6]])buck.add(at(cyl(.15,.15,.5,0x999999,8),x,.25,z));
+buck.add(at(box(2.6,1.2,2.6,0x222428,{metalness:.6,roughness:.4}),.3,1.3,0));for(let i=0;i<5;i++)buck.add(at(box(2.6,.8,.12,0x2c2f34,{metalness:.6}),.3,2.2,-1.1+i*.55));
+buck.add(at(box(1,.8,1.4,0x1fa055),-2.4,1.1,0));buck.add(at(box(.7,.6,1.4,0xc3c7cc,{metalness:.8}),2.6,.98,-1));buck.add(at(box(1,.8,1.0,0x1fa055),2.4,1.1,1));
+anchor('bIn',buck,-2.9,1.1,0);anchor('bOut',buck,2.9,1.1,1);anchor('bUsb',buck,3,.98,-1);
+// MiFi router
+const mifi=new THREE.Group();mifi.position.set(5,FLOOR,-8.5);mifi.userData.sel='mifi';inner.add(mifi);
+mifi.add(at(box(9.6,1.4,5.6,0xf2f3f5,{roughness:.35}),0,.7,0));mifi.add(at(box(3,.05,2,0x0d1a2b,{emissive:0x0a5cff,emissiveIntensity:.15}),-1.5,1.43,0));
+mifi.add(at(box(.6,.05,.6,0x2bb3ff,{emissive:0x2bb3ff,emissiveIntensity:.9}),2.5,1.43,1.5));
+anchor('mifi',mifi,-4.8,.6,0);
+const LBL={P1:[p1,V3(-8,15.6,-.25)],P2:[front,V3(-9,-3.2,.3)],P3:[back,V3(-5,-3.5,.3)],P4:[sideA,V3(9,-3.2,.3)],P5:[lid,V3(5,-12,.3)],P6:[blocks[3],V3(0,2.2,0)],P7a:[shelves[0],V3(12,FLOOR+6,0)],P8:[p8,V3(4.5,-3.5,0)],P9a:[hoodG.children[0],V3(0,.4,0)],P10:[items.P10[1],V3(0,-.3,15)]};
+// cables
+const cableG=new THREE.Group();dS.add(cableG);
+const W=o=>{const v=V3(0,0,0);o.getWorldPosition(v);return v};
+function j(a,b){const m=a.clone().lerp(b,.5);m.y=Math.max(a.y,b.y)+1.5;return[a,a.clone().add(V3(0,-1,0)),m,b.clone().add(V3(0,1.5,0)),b]}
+function usb(a,b){const toC=V3(-a.x,0,-a.z).normalize();return[a,a.clone().add(toC.clone().multiplyScalar(2)).add(V3(0,-1.5,0)),V3((a.x+b.x)/2,FLOOR+5,(a.z+b.z)/2),b.clone().add(V3(2.2,0,0)),b]}
+const cables=[['cam0','u0',.22,0x15171a,usb],['cam1','u1',.22,0x15171a,usb],['cam2','u2',.22,0x15171a,usb],['cam3','u3',.22,0x15171a,usb],
+ ['glandIn','bIn',.25,0xb3261e,(a,b)=>[a,a.clone().add(V3(2,0,0)),b.clone().add(V3(-1.5,.2,0)),b]],
+ ['bOut','usbc',.22,0x202327,(a,b)=>[a,a.clone().add(V3(1.5,0,0)),b.clone().add(V3(0,.3,2)),b]],
+ ['bUsb','mifi',.18,0x202327,(a,b)=>[a,a.clone().add(V3(1.5,0,0)),b.clone().add(V3(-1.2,0,0)),b]],
+ ['g0','pin1',.12,0xe6261f,j],['g1','pin6',.12,0x222222,j],['g2','pin10',.12,0xffb400,j],['g3','pin8',.12,0x00a05a,j],['fan','pin4',.09,0xe6261f,j],['fan','pin14',.09,0x222222,j]];
+function buildCables(){
+  dS.updateMatrixWorld(true);
+  cableG.children.slice().forEach(c=>{c.geometry.dispose();cableG.remove(c)});
+  for(const [f,t,r,col,fn] of cables){const cu=new THREE.CatmullRomCurve3(fn(W(anchors[f]),W(anchors[t])),false,'centripetal');const m=new THREE.Mesh(new THREE.TubeGeometry(cu,64,r,8),mat(col,{roughness:.5}));m.castShadow=true;cableG.add(m)}
+  const a=W(anchors.glandOut);const cu=new THREE.CatmullRomCurve3([a,a.clone().add(V3(-1.5,0,0)),V3(a.x-5,.8,a.z+1),V3(-60,.6,-30),V3(-70,.6,-124)],false,'centripetal');
+  const m=new THREE.Mesh(new THREE.TubeGeometry(cu,80,.3,8),mat(0xb3261e,{roughness:.5}));m.castShadow=true;cableG.add(m);
+}
+const INFO={
+ cam:['USB kameralar (4 ta)','Old va orqada ≈66° li, yonlarda ≈120° keng burchakli kameralar. Har biri o’z P7 tokchasida, oyna markaziga to’g’ri turadi. Hammasi Pi ning 4 ta USB portiga ulanadi.'],
+ pi:['Raspberry Pi 4','Markazdagi P8 plitasida. client.py har 15 m da 4 ta kameradan kadr oladi va kamera nomi va GPS bilan serverga yuboradi.'],
+ gps:['GPS NEO-6M (qopqoq ostida)','Antenna yuqoriga qaragan, 5 mm foamex orqali signal yaxshi o’tadi. TX → Pin 10, RX → Pin 8.'],
+ mifi:['4G Wi-Fi router (MiFi)','SIM kartali cho’ntak router. Pi unga Wi-Fi orqali ulanadi, shuning uchun 4 ta USB port kameralarga qoladi. Quvvatni pasaytirgichning USB chiqishidan oladi.'],
+ buck:['DC-DC pasaytirgich 8–36V → 5V 5A','Avtobusning 24V va mashinaning 12V tarmog’ida birdek ishlaydi. Pi ni USB-C orqali, routerni USB orqali quvvatlaydi.'],
+ fan:['Fan 40×40 mm, 5V','Issiq havoni orqadagi soyabon ostidan haydaydi. Pin 4 (5V) va Pin 14 (GND).'],
+ gland:['PG7 germetik kirish','12/24V quvvat kabeli (qizil) shu yerdan kiradi.'],
+ mag:['Magnit yoki bolt (4 ta)','Po’lat tomli mashinada rezinali D43 magnit. Avtobusda shu teshiklarga M6 bolt va rivnut.'],
+};
+const SEL_LIST=['P1','P2','P3','P4','P5','P6','P7a','P7b','P7c','P8','P9a','P9b','P10'];
+const qty=p=>p.at.length,dimTxt=p=>(p.shape==='tri'?'◺ ':'')+p.w+'×'+p.h;
+$('#plist').innerHTML=SEL_LIST.map(id=>{const p=PB[id];return`<button data-id="${id}" aria-pressed="false"><span class="id">${id}</span><span>${p.name}${qty(p)>1?' ×'+qty(p):''}</span><span class="d">${dimTxt(p)}</span></button>`}).join('');
+$('#cutTable tbody').innerHTML=SEL_LIST.map(id=>{const p=PB[id];return`<tr data-id="${id}"><td><b style="color:var(--blue)">${id}</b></td><td>${p.name}<div style="color:var(--mute);font-size:14px">${p.note}</div></td><td class="n">${dimTxt(p)}</td><td class="n">${qty(p)}</td></tr>`}).join('');
+const numEls={};
+labelsEl.innerHTML=Object.keys(LBL).map(id=>`<div class="num" data-id="${id}">${id.replace(/[abc]$/,'')}</div>`).join('');
+labelsEl.querySelectorAll('.num').forEach(e=>{numEls[e.dataset.id]=e;e.onclick=()=>select(e.dataset.id)});
+function setGlow(obj,on){obj.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive){if(o.userData.e0===undefined){o.material=o.material.clone();o.userData.e0=o.material.emissive.getHex();o.userData.i0=o.material.emissiveIntensity}o.material.emissive.setHex(on?0x2a6bff:o.userData.e0);o.material.emissiveIntensity=on?.35:o.userData.i0}})}
+const COMP={pi:[pi],cam:camGs,mifi:[mifi],buck:[buck],fan:[fan],gps:[gpsWrap],gland:[glandG]};
+const fams=[['P7a','P7b','P7c'],['P9a','P9b']];
+let selected=null;
+function objsOf(id){return items[id]||COMP[id]||[]}
+function select(id){
+  if(selected)objsOf(selected).forEach(o=>setGlow(o,false));
+  selected=id;objsOf(id).forEach(o=>setGlow(o,true));
+  const fam=fams.find(f=>f.includes(id))||[id];
+  document.querySelectorAll('#plist button').forEach(b=>b.setAttribute('aria-pressed',fam.includes(b.dataset.id)));
+  document.querySelectorAll('#sheetSvg .pc').forEach(g=>g.classList.toggle('on',fam.includes(g.dataset.id)));
+  document.querySelectorAll('#cutTable tr').forEach(r=>r.classList.toggle('on',fam.includes(r.dataset.id)));
+  for(const k in numEls)numEls[k].classList.toggle('sel',fam.includes(k));
+  const p=PB[id];
+  if(p)$('#card').innerHTML=`<h4>${id} · ${p.name}</h4><p><b>${dimTxt(p)} mm</b>, ${qty(p)} dona, 5 mm foamex</p><p>${p.note}</p>`;
+  else if(INFO[id])$('#card').innerHTML=`<h4>${INFO[id][0]}</h4><p>${INFO[id][1]}</p>`;
+}
+document.querySelectorAll('#plist button').forEach(b=>b.onclick=()=>select(b.dataset.id));
+document.querySelectorAll('#sheetSvg .pc').forEach(g=>g.addEventListener('click',()=>{select(g.dataset.id);if(mode!=='dev')setMode('dev');view.scrollIntoView({behavior:'smooth',block:'nearest'})}));
+const ray=new THREE.Raycaster();let downAt=null;
+canvas.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY]});
+canvas.addEventListener('pointerup',e=>{
+  if(mode!=='dev'||!downAt||Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>5)return;
+  const r=canvas.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},dCam);
+  for(const h of ray.intersectObjects(dS.children,true)){let o=h.object;if(o.isLineSegments)continue;while(o&&!o.userData.sel)o=o.parent;if(o){select(o.userData.sel);break}}
+});
+let ex=0,lidOpen=0,lidTarget=0,anim=null;
+function apply(){
+  for(const e of explode)e.obj.position.copy(e.base).addScaledVector(e.off,ex);
+  lid.position.y+=lidOpen*10;lid.position.x-=lidOpen*8;lid.rotation.x=-Math.PI/2-lidOpen*.5;
+  buildCables();
+}
+$('#explode').oninput=e=>{anim=null;ex=+e.target.value;apply()};
+$('#ckLid').onchange=e=>{lidTarget=e.target.checked?1:0};
+$('#ckGlass').onchange=e=>{const on=e.target.checked;[...wallMeshes,p5].forEach(m=>{m.material.transparent=on;m.material.opacity=on?.22:1;m.material.depthWrite=!on;m.material.needsUpdate=true})};
+$('#ckNum').onchange=e=>{labelsEl.hidden=!e.target.checked};
+$('#bAnim').onclick=()=>{anim={t:0}};
+
+/* ============================ STREET SCENE (m) ============================ */
+const sS=new THREE.Scene();sS.background=new THREE.Color(0xbfe3f5);sS.fog=new THREE.Fog(0xbfe3f5,100,300);
+sS.add(new THREE.HemisphereLight(0xffffff,0x7a8a6a,.8));
+const sun=new THREE.DirectionalLight(0xffffff,.7);sun.position.set(-40,80,30);sS.add(sun);
+const sCam=new THREE.PerspectiveCamera(55,1,.1,700);
+const ROAD_END=700;
+const ground=at(new THREE.Mesh(new THREE.PlaneGeometry(1600,400),mat(0x9fb48a,{roughness:1,polygonOffset:true,polygonOffsetFactor:4,polygonOffsetUnits:4})),350,-.25,0);ground.rotation.x=-Math.PI/2;sS.add(ground);
+const road=at(new THREE.Mesh(new THREE.PlaneGeometry(860,10),mat(0x3a3e44,{roughness:.95})),350,0,0);road.rotation.x=-Math.PI/2;sS.add(road);
+for(const s of[-1,1]){const sw=at(new THREE.Mesh(new THREE.PlaneGeometry(860,5),mat(0xd5d2cb,{roughness:1})),350,.03,s*7.5);sw.rotation.x=-Math.PI/2;sS.add(sw);sS.add(at(box(860,.18,.3,0xeeeeee),350,.09,s*5))}
+const dm2=new THREE.Object3D();const dashes=new THREE.InstancedMesh(new THREE.BoxGeometry(3,.02,.18),new THREE.MeshBasicMaterial({color:0xf3f3f3}),145);
+for(let i=0;i<145;i++){dm2.position.set(-70+i*6,.02,0);dm2.updateMatrix();dashes.setMatrixAt(i,dm2.matrix)}sS.add(dashes);
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const winTex=tex(64,128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#7d93a8';for(let y=8;y<h;y+=24)for(let x=6;x<w;x+=20)g.fillRect(x,y,12,14)});
+winTex.wrapS=winTex.wrapT=THREE.RepeatWrapping;winTex.repeat.set(3,4);
+const facade=[0xe8dcc8,0xcfd8e0,0xf0e6d8,0xd9c6b0,0xe3e7ea,0xc8b8a6].map(c=>mat(c,{map:winTex,roughness:.9}));
+const STOPS=[200,470];
+const ADS=[
+ {x:55,side:1,kind:'bb',title:'Yangi uylar',sub:'Chilonzor',bg:'#0a5cff',qr:true,v:'legal',r:'ok'},
+ {x:110,side:-1,kind:'bbr',title:'Kredit 0%',sub:'12 oyga',bg:'#6b3cff',qr:true,v:'illegal',r:'expired'},
+ {x:165,side:1,kind:'shop',title:'NON UYI',bg:'#00a05a',v:'skip',r:'own_sign'},
+ {x:200,side:1,kind:'stop',title:'Kino',sub:'har kuni',bg:'#13242e',qr:true,v:'legal',r:'ok'},
+ {x:250,side:-1,kind:'banner',title:'CHEGIRMA 50%',sub:'faqat shu hafta',bg:'#ffb400',fg:'#111',v:'illegal',r:'no_permit'},
+ {x:300,side:1,kind:'bb',title:'Energetik ichimlik',sub:'kuch beradi',bg:'#e6261f',qr:true,v:'illegal',r:'forbidden_zone'},
+ {x:360,side:-1,kind:'stand',title:'Telefon ta’miri',sub:'tez',bg:'#ff6a00',qr:true,v:'illegal',r:'qr_unknown'},
+ {x:420,side:1,kind:'bbr',title:'Avto salon',sub:'yangi modellar',bg:'#13242e',v:'legal',r:'ok_registry'},
+ {x:470,side:1,kind:'stop',title:'Fitnes',sub:'1-oy bepul',bg:'#c8371e',v:'illegal',r:'no_permit'},
+ {x:525,side:-1,kind:'bb',title:'Mebel',sub:'ulgurji narxda',bg:'#c8371e',qr:true,v:'illegal',r:'qr_mismatch'},
+ {x:585,side:1,kind:'wall',title:'Kafe',sub:'plov har kuni',bg:'#7a4a1d',v:'illegal',r:'no_permit'},
+ {x:645,side:-1,kind:'bbr',title:'Bank',sub:'omonat 24%',bg:'#00a05a',qr:true,v:'legal',r:'ok'},
+];
+const REASON={ok:'QR kod reyestrda bor, muddati amal qiladi',ok_registry:'QR o’qilmadi, lekin 40 m ichida ruxsatnoma bor',no_permit:'Bu joyda ruxsatnoma yo’q',expired:'Ruxsatnoma muddati o’tgan',forbidden_zone:'Maktab yonidagi taqiqlangan hudud',qr_unknown:'QR kod reyestrda yo’q (soxta)',qr_mismatch:'QR kod boshqa manzilga tegishli',own_sign:'Do’konning o’z peshlavhasi, reklama emas'};
+const KIND={bb:'Bilbord',bbr:'Bilbord (teskari)',banner:'Banner',shop:'Peshlavha',stand:'Ko’chma stend',stop:'Bekat lightboks',wall:'Devordagi plakat'};
+function adTex(a){return tex(512,256,(g,w,h)=>{g.fillStyle=a.bg;g.fillRect(0,0,w,h);g.fillStyle=a.fg||'#fff';let fs=58;g.font=`800 ${fs}px Figtree,sans-serif`;g.textBaseline='top';
+  while(g.measureText(a.title).width>(a.qr?330:460)&&fs>30){fs-=4;g.font=`800 ${fs}px Figtree,sans-serif`}g.fillText(a.title,28,48);
+  if(a.sub){g.font='500 30px Figtree,sans-serif';g.globalAlpha=.85;g.fillText(a.sub,30,64+fs);g.globalAlpha=1}
+  if(a.qr){g.fillStyle='#fff';g.fillRect(380,120,108,108);g.fillStyle='#000';let s=a.x*13+1;for(let y=0;y<9;y++)for(let x=0;x<9;x++){s=s*16807%2147483647;if(s%2)g.fillRect(386+x*10.7,126+y*10.7,10.7,10.7)}}})}
+function building(x0,len,side,h,mi){const d=10+rnd()*6;sS.add(at(box(len,h,d,facade[mi]),x0+len/2,h/2,side*(11+d/2)));sS.add(at(box(len+.4,.4,d+.4,0x8d8f93),x0+len/2,h+.2,side*(11+d/2)))}
+const SCHOOL={x:305,z:24};
+sS.add(at(box(40,9,14,mat(0xf2e3b6,{map:winTex})),SCHOOL.x,4.5,SCHOOL.z));sS.add(at(box(40.4,.5,14.4,0xb7472a),SCHOOL.x,9.2,SCHOOL.z));
+const ss=new THREE.Mesh(new THREE.PlaneGeometry(10,1.8),new THREE.MeshBasicMaterial({map:tex(512,92,(g,w,h)=>{g.fillStyle='#14427a';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='800 56px Figtree,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('MAKTAB № 47',w/2,h/2+3)})}));
+ss.position.set(SCHOOL.x,7.2,SCHOOL.z-7.05);ss.rotation.y=Math.PI;sS.add(ss);
+const zone=new THREE.Mesh(new THREE.CircleGeometry(30,64),new THREE.MeshBasicMaterial({color:0xe6261f,transparent:true,opacity:.18,depthWrite:false}));zone.rotation.x=-Math.PI/2;zone.position.set(SCHOOL.x,.06,12);sS.add(zone);
+const zr=new THREE.Mesh(new THREE.RingGeometry(29.4,30,96),new THREE.MeshBasicMaterial({color:0xe6261f,transparent:true,opacity:.7}));zr.rotation.x=-Math.PI/2;zr.position.set(SCHOOL.x,.07,12);sS.add(zr);
+const reserved=[[SCHOOL.x-22,SCHOOL.x+22],[152,180],[572,600]];
+for(const side of[-1,1]){let x=-80;while(x<780){const len=12+rnd()*14;const clash=side===1&&reserved.some(([a,b])=>x+len>a&&x<b);if(!clash)building(x,len,side,8+rnd()*22,Math.floor(rnd()*facade.length));x+=len+2+rnd()*4}}
+const trunkG=new THREE.CylinderGeometry(.18,.25,2.4,6),crownG=new THREE.IcosahedronGeometry(1.7,0),trunkM=mat(0x6b4a2f),crownM=mat(0x3f8f45,{flatShading:true});
+for(const side of[-1,1])for(let x=-60;x<760;x+=11+rnd()*6){if(ADS.some(a=>Math.abs(a.x-x)<9&&a.side===side)||(side===1&&STOPS.some(s=>Math.abs(s-x)<10)))continue;sS.add(at(new THREE.Mesh(trunkG,trunkM),x,1.2,side*9.3));const c=at(new THREE.Mesh(crownG,crownM),x,3.2,side*9.3);c.scale.setScalar(.8+rnd()*.5);sS.add(c)}
+// bus stops
+for(const sx of STOPS){const g=new THREE.Group();g.position.set(sx,0,7.4);sS.add(g);g.add(at(box(6,.15,2,0x2f3338),0,2.6,0));for(const dx of[-2.8,2.8])g.add(at(box(.12,2.6,.12,0x6d7178),dx,1.3,.8));g.add(at(box(5.6,2,.06,mat(0x9cc6e6,{transparent:true,opacity:.35})),0,1.4,.9));g.add(at(box(4,.1,.5,0x8d6a4a),0,.5,.5))}
+for(const a of ADS){
+  const g=new THREE.Group();g.position.set(a.x,0,a.side*8.4);sS.add(g);
+  const faceM=new THREE.MeshBasicMaterial({map:adTex(a)}),backM=mat(0x55595f);let w,h,y;const holder=new THREE.Group();
+  if(a.kind==='bb'||a.kind==='bbr'){w=6;h=3;y=6;g.add(at(cyl(.22,.28,y,0x6d7178,12,{metalness:.5}),0,y/2,0))}
+  else if(a.kind==='banner'){w=5;h=1.7;y=3.2;for(const dx of[-2.4,2.4])holder.add(at(cyl(.08,.08,y+.9,0x6d7178,8),dx,(y+.9)/2,-.15))}
+  else if(a.kind==='stand'){w=1.1;h=1.5;y=.9;g.position.z=a.side*6.3;for(const dx of[-.5,.5])holder.add(at(box(.06,1.7,.06,0x55595f),dx,.85,-.25))}
+  else if(a.kind==='stop'){w=1.2;h=1.8;y=1.4;g.position.set(a.x+3.3,0,7.4)}
+  else{w=a.kind==='wall'?4:8;h=a.kind==='wall'?2.6:1.6;y=a.kind==='wall'?3.6:5.6;g.position.z=a.side*11.05;
+    g.add(at(box(26,9,12,mat(0xe9dcc4,{map:winTex})),0,4.5,a.side*6.05));sS.add(at(box(26.4,.4,12.4,0x8d8f93),a.x,9.2,a.side*17.1));g.add(at(box(2.4,3,.2,0x6d4a2f),-6,1.5,-a.side*.02))}
+  const frame=at(box(w+.3,h+.3,.18,mat(0x2f3338,{metalness:.4})),0,y,0);
+  const panel=new THREE.Mesh(new THREE.BoxGeometry(w,h,.22),[backM,backM,backM,backM,faceM,backM]);panel.position.y=y;
+  holder.add(frame,panel);g.add(holder);
+  if(a.kind==='shop'||a.kind==='wall'){holder.rotation.y=a.side>0?Math.PI:0;holder.position.z=-a.side*.2}
+  else if(a.kind==='bb')holder.rotation.y=Math.atan2(-1,-a.side*1.25);
+  else if(a.kind==='bbr')holder.rotation.y=Math.atan2(1,-a.side*1.25);
+  else if(a.kind==='stop')holder.rotation.y=-Math.PI/2;
+  else holder.rotation.y=Math.atan2(-.6,-a.side);
+  a.frame=frame;sS.updateMatrixWorld(true);a.box=new THREE.Box3().setFromObject(panel);a.c=a.box.getCenter(V3(0,0,0));
+  const q=new THREE.Quaternion();panel.getWorldQuaternion(q);a.n=V3(0,0,1).applyQuaternion(q);
+}
+// vehicles
+function wheel(r,x,z,par){const w=cyl(r,r,.3,0x141414,16);w.rotation.x=Math.PI/2;w.position.set(x,r,z);par.add(w);return w}
+function roofBox(par,x,y){const g=new THREE.Group();g.position.set(x,y,0);par.add(g);g.add(at(box(.32,.12,.32,0xf6f6f2,{roughness:.85}),0,.07,0));g.add(at(box(.36,.01,.36,0xffffff),0,.135,0));
+  for(const r of[0,Math.PI/2,Math.PI,-Math.PI/2]){const wdw=at(box(.01,.05,.08,0x0d1622),.161,.075,0);const p=new THREE.Group();p.rotation.y=r;p.add(wdw);g.add(p)}return g}
+const bus=new THREE.Group();sS.add(bus);
+bus.add(at(box(12,2.6,2.5,0xf4f5f7,{roughness:.35,metalness:.2}),0,1.75,0));
+bus.add(at(box(12.02,.45,2.52,0x0a5cff,{roughness:.4}),0,.85,0));
+bus.add(at(box(10.4,1.05,2.54,0x1c2a38,{roughness:.1,metalness:.6}),-.5,2.25,0));
+bus.add(at(box(.05,1.5,2.2,0x1c2a38,{roughness:.1,metalness:.6}),6.01,2.1,0));
+bus.add(at(box(.06,.3,1.2,0xff8a00,{emissive:0xff8a00,emissiveIntensity:.8}),6.03,2.95,0));
+bus.add(at(box(2.6,.3,1.8,0xd9dde2),-3,3.2,0));
+for(const [x,z] of[[4.2,1.15],[4.2,-1.15],[-3.4,1.15],[-3.4,-1.15]])wheel(.5,x,z,bus);
+const busBox=roofBox(bus,3,3.05);
+const car=new THREE.Group();sS.add(car);
+car.add(at(box(4.3,.75,1.85,0xf4f5f7,{roughness:.35,metalness:.3}),0,.72,0));car.add(at(box(2.3,.7,1.65,0x1c2a38,{roughness:.1,metalness:.6}),-.25,1.45,0));car.add(at(box(2.2,.12,1.7,0xf4f5f7),-.3,1.84,0));
+for(const [x,z] of[[1.35,.92],[1.35,-.92],[-1.35,.92],[-1.35,-.92]])wheel(.36,x,z,car);
+const carBox=roofBox(car,-.2,1.9);
+const VEH={bus:{g:bus,box:busBox,v:9,h:3.17},car:{g:car,box:carBox,v:12,h:2.02}};
+// cameras
+const SCAMS=[{n:'Old',d:V3(1,0,0),fov:40},{n:'Orqa',d:V3(-1,0,0),fov:40},{n:'Chap',d:V3(0,0,-1),fov:88},{n:"O'ng",d:V3(0,0,1),fov:88}];
+SCAMS.forEach(c=>{c.cam=new THREE.PerspectiveCamera(c.fov,16/9,.1,300);c.half=Math.atan(Math.tan(c.fov/2*Math.PI/180)*16/9);c.cnt=0;
+  const cg=new THREE.Group();const cone=new THREE.Mesh(new THREE.ConeGeometry(Math.tan(c.half)*40,40,4,1,true),new THREE.MeshBasicMaterial({color:0x0a5cff,transparent:true,opacity:.02,depthWrite:false,side:THREE.DoubleSide}));
+  cone.rotation.z=Math.PI/2;cone.rotation.x=Math.PI/4;cone.position.x=20;cone.scale.set(1,1,.4);cg.add(cone);cg.rotation.y=Math.atan2(-c.d.z,c.d.x);c.coneG=cg;c.cone=cone;sS.add(cg)});
+function markTex(st){return tex(128,128,(g)=>{g.fillStyle=st==='legal'?'#00a05a':st==='illegal'?'#e6261f':'#8a939e';g.beginPath();g.arc(64,64,58,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=14;g.lineCap='round';g.beginPath();
+  if(st==='legal'){g.moveTo(36,66);g.lineTo(56,86);g.lineTo(94,44)}else if(st==='illegal'){g.moveTo(42,42);g.lineTo(86,86);g.moveTo(86,42);g.lineTo(42,86)}else{g.moveTo(38,64);g.lineTo(90,64)}g.stroke()})}
+const MT={legal:markTex('legal'),illegal:markTex('illegal'),skip:markTex('skip')};
+const packets=[],packetGeo=new THREE.SphereGeometry(.35,12,8),packetM=new THREE.MeshBasicMaterial({color:0x0a5cff});
+const S={veh:'bus',ncam:4,x:-10,v:0,dist:0,lastCap:0,frames:0,running:true,speed:2,view:'chase',clock:7*3600,flash:0,wait:0,done:new Set(),tasks:[],counts:{ad:0,il:0,le:0},log:[]};
+const LAT0=41.31110,LON0=69.27970;
+const gpsOf=(x,z)=>[LAT0-z/111320,LON0+x/(111320*Math.cos(LAT0*Math.PI/180))];
+const fmtT=s=>{s=Math.floor(s);return[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')};
+const LANE=2.5;
+function camPos(c){const V=VEH[S.veh];return V3(S.x+V.box.position.x,V.h,LANE).add(c.d.clone().multiplyScalar(.17))}
+function activeCams(){return S.ncam===4?SCAMS:[SCAMS[0]]}
+function sees(c,a){const p=camPos(c);const v=a.c.clone().sub(p);v.y=0;const d=v.length();if(d<3||d>50)return false;
+  if(v.dot(c.d)/d<Math.cos(c.half))return false;const f=-(v.x*a.n.x+v.z*a.n.z)/d;return f>.15}
+function resetSim(){
+  Object.assign(S,{x:-10,v:0,dist:0,lastCap:0,frames:0,running:true,clock:7*3600,flash:0,wait:0,done:new Set(),tasks:[],counts:{ad:0,il:0,le:0},log:[]});
+  SCAMS.forEach(c=>c.cnt=0);
+  for(const a of ADS){a.state=null;a.pending=false;a.by=null;a.frame.material.color.setHex(0x2f3338);a.frame.material.emissive.setHex(0);if(a.marker){sS.remove(a.marker);a.marker=null}}
+  packets.forEach(p=>sS.remove(p.m));packets.length=0;renderLog();renderBars();$('#bPlay').textContent='Pauza';
+}
+const pipeEls=[...document.querySelectorAll('#pipe div')],pipeT=[0,0,0,0,0];const light=i=>{pipeT[i]=.3};
+function capture(){
+  const cams=activeCams();S.frames+=cams.length;S.flash=1;light(0);
+  const found=[];
+  for(const a of ADS){if(a.state||a.pending)continue;const c=cams.find(c=>sees(c,a));if(c){a.pending=true;found.push([a,c])}}
+  const p0=camPos(SCAMS[0]);const p=new THREE.Mesh(packetGeo,packetM);p.position.copy(p0);sS.add(p);packets.push({m:p,start:p0.clone(),t:0});
+  const [lat,lon]=gpsOf(p0.x,p0.z);const clk=S.clock;
+  S.tasks.push({t:.35,fn:()=>light(1)},{t:.8,fn:()=>light(2)},{t:1.15,fn:()=>light(3)},{t:1.45,fn:()=>{light(4);for(const [a,c] of found)finish(a,c,lat,lon,clk)}});
+}
+function finish(a,c,lat,lon,clk){
+  a.state=a.v;a.pending=false;a.by=c.n;c.cnt++;
+  const col=a.v==='legal'?0x00a05a:a.v==='illegal'?0xe6261f:0x8a939e;a.frame.material.color.setHex(col);a.frame.material.emissive.setHex(col);a.frame.material.emissiveIntensity=.35;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:MT[a.v],depthTest:false}));sp.scale.set(2.2,2.2,1);sp.position.set(a.c.x,a.box.max.y+1.6,a.c.z);sS.add(sp);a.marker=sp;
+  if(a.v!=='skip'){S.counts.ad++;if(a.v==='illegal')S.counts.il++;else S.counts.le++}
+  S.log.unshift({a,lat,lon,clk});renderLog();renderBars();
+}
+function renderLog(){
+  const el=$('#log');
+  if(!S.log.length){el.innerHTML='<li style="border:0;background:none;padding:0;color:var(--mute)">Avtobus yurganda natijalar shu yerda chiqadi.</li>';return}
+  el.innerHTML=S.log.map(({a,lat,lon,clk})=>{const vt=a.v==='legal'?'Qonuniy':a.v==='illegal'?'Noqonuniy':'Reklama emas';
+    return`<li class="${a.v}"><div class="t"><span>${KIND[a.kind]} «${a.title}»</span><span style="color:${a.v==='legal'?'var(--green)':a.v==='illegal'?'var(--red)':'var(--mute)'}">${vt}</span></div><div>${REASON[a.r]}</div><div class="m">${a.by} kamera · ${fmtT(clk)} · ${lat.toFixed(5)}, ${lon.toFixed(5)}</div></li>`}).join('');
+}
+function renderBars(){
+  const mx=Math.max(1,...SCAMS.map(c=>c.cnt));
+  $('#bars').innerHTML=SCAMS.map(c=>`<div class="bar"><span>${c.n}</span><span><i style="width:${c.cnt/mx*100}%;${S.ncam===1&&c.n!=='Old'?'background:var(--line)':''}"></i></span><b>${c.cnt}</b></div>`).join('');
+  const passed=ADS.filter(a=>a.c.x<S.x-20&&!a.state).length;
+  $('#missNote').textContent=passed?`O’tib ketilgan, lekin topilmagan: ${passed} ta reklama.`:'';
+}
+$('#bPlay').onclick=()=>{if(S.x>=ROAD_END){resetSim();return}S.running=!S.running;$('#bPlay').textContent=S.running?'Pauza':'Davom etish'};
+$('#bReset').onclick=resetSim;
+$('#speed').onchange=e=>S.speed=+e.target.value;
+const press=(sel,el)=>document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',x===el));
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.view=b.dataset.v;press('[data-v]',b)});
+document.querySelectorAll('[data-veh]').forEach(b=>b.onclick=()=>{S.veh=b.dataset.veh;press('[data-veh]',b);bus.visible=S.veh==='bus';car.visible=S.veh==='car';resetSim()});
+document.querySelectorAll('[data-cams]').forEach(b=>b.onclick=()=>{S.ncam=+b.dataset.cams;press('[data-cams]',b);resetSim()});
+car.visible=false;
+function updateSim(dt){
+  const k=dt*S.speed,V=VEH[S.veh];
+  if(S.running){
+    let target=V.v;
+    if(S.wait>0){S.wait-=k;target=0;S.v=0}
+    else if(S.veh==='bus'){const nx=STOPS.find(s=>!S.done.has(s)&&s-3>=S.x-.01);if(nx!==undefined){const d=nx-3-S.x;if(d<=.05){S.done.add(nx);S.wait=4;S.v=0;target=0}else if(d<25)target=Math.max(1,V.v*Math.sqrt(d/25))}}
+    if(S.wait<=0){S.v=target<S.v?target:Math.min(target,S.v+2*k)}
+    S.x+=S.v*k;S.dist+=S.v*k;S.clock+=k;
+    if(S.dist-S.lastCap>=15){S.lastCap+=15;capture()}
+    if(S.x>=ROAD_END){S.running=false;$('#bPlay').textContent='Qayta boshlash'}}
+  for(let i=S.tasks.length-1;i>=0;i--){S.tasks[i].t-=k;if(S.tasks[i].t<=0){const f=S.tasks[i].fn;S.tasks.splice(i,1);f()}}
+  for(let i=packets.length-1;i>=0;i--){const p=packets[i];p.t+=k/.8;const t=Math.min(p.t,1);p.m.position.set(p.start.x+t*14,p.start.y+t*t*34,p.start.z-t*6);p.m.scale.setScalar(1-t*.6);if(p.t>=1){sS.remove(p.m);packets.splice(i,1)}}
+  V.g.position.set(S.x,0,LANE);
+  S.flash=Math.max(0,S.flash-dt*3);
+  const ac=activeCams();
+  SCAMS.forEach(c=>{const p=camPos(c);c.coneG.position.copy(p);c.coneG.visible=ac.includes(c);c.cone.material.opacity=.02+S.flash*.12;c.cam.position.copy(p);c.cam.lookAt(p.clone().add(c.d.clone().multiplyScalar(20)).add(V3(0,.3,0)))});
+  for(let i=0;i<5;i++){pipeT[i]=Math.max(0,pipeT[i]-dt);pipeEls[i].classList.toggle('on',pipeT[i]>0)}
+  const c=V.g.position,big=S.veh==='bus';
+  if(S.view==='chase'){sCam.position.set(c.x-(big?24:14),big?12:7,c.z-2.5);sCam.lookAt(c.x+16,2,c.z)}
+  else if(S.view==='side'){sCam.position.set(c.x+4,6,c.z-(big?32:24));sCam.lookAt(c.x+8,2.5,c.z+3)}
+  else{sCam.position.set(c.x+10,90,c.z+.1);sCam.lookAt(c.x+16,0,c.z)}
+}
+let statT=0;
+function updateStats(){$('#sDist').textContent=Math.round(S.dist)+' m';$('#sSpd').textContent=S.running?Math.round(S.v*3.6):0;$('#sFr').textContent=S.frames;$('#sAd').textContent=S.counts.ad;$('#sIl').textContent=S.counts.il;$('#sLe').textContent=S.counts.le}
+// PIP grid
+const pctx=pipC.getContext('2d');let tile={w:200,h:112,g:6};
+function tileRect(i){const col=i%2,row=i<2?1:0;return{x:12+col*(tile.w+tile.g),y:12+row*(tile.h+tile.g)}}
+function drawPip(){
+  const dpr=Math.min(devicePixelRatio,2),W2=tile.w*2+tile.g,H2=tile.h*2+tile.g;
+  if(pipC.width!==Math.round(W2*dpr)||pipC.height!==Math.round(H2*dpr)){pipC.width=Math.round(W2*dpr);pipC.height=Math.round(H2*dpr);pipC.style.width=W2+'px';pipC.style.height=H2+'px'}
+  const g=pctx;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W2,H2);
+  const ac=activeCams();
+  SCAMS.forEach((c,i)=>{const r=tileRect(i);const ox=r.x-12,oy=H2-(r.y-12)-tile.h;
+    g.save();g.beginPath();g.rect(ox,oy,tile.w,tile.h);g.clip();
+    if(!ac.includes(c)){g.fillStyle='rgba(20,24,30,.85)';g.fillRect(ox,oy,tile.w,tile.h);g.fillStyle='#9aa4b1';g.font='600 12px Figtree,sans-serif';g.fillText('o’chirilgan',ox+8,oy+tile.h/2+4)}
+    else{for(const a of ADS){if(!sees(c,a)&&!(a.state&&a.by===c.n&&a.c.distanceTo(c.cam.position)<40))continue;
+      let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,ok=true;
+      for(let q=0;q<8;q++){const v=V3(q&1?a.box.max.x:a.box.min.x,q&2?a.box.max.y:a.box.min.y,q&4?a.box.max.z:a.box.min.z).project(c.cam);if(v.z>1){ok=false;break}
+        const px=ox+(v.x+1)/2*tile.w,py=oy+(1-v.y)/2*tile.h;x0=Math.min(x0,px);y0=Math.min(y0,py);x1=Math.max(x1,px);y1=Math.max(y1,py)}
+      if(!ok||x1-x0<3)continue;
+      const col=a.state==='legal'?'#00a05a':a.state==='illegal'?'#e6261f':a.state==='skip'?'#b8c0c8':'#ffb400';g.strokeStyle=col;g.lineWidth=2;g.strokeRect(x0,y0,x1-x0,y1-y0)}
+      if(S.flash>0){g.fillStyle=`rgba(255,255,255,${S.flash*.6})`;g.fillRect(ox,oy,tile.w,tile.h)}}
+    g.fillStyle='rgba(0,0,0,.55)';g.fillRect(ox,oy,tile.w,17);g.fillStyle='#fff';g.font='600 11px Figtree,sans-serif';g.fillText(c.n+' kamera',ox+6,oy+12);
+    g.strokeStyle='#fff';g.lineWidth=1.5;g.strokeRect(ox+.75,oy+.75,tile.w-1.5,tile.h-1.5);g.restore()});
+}
+
+/* ============================ loop ============================ */
+let mode='dev';
+function setMode(m){mode=m;$('#tDev').setAttribute('aria-selected',m==='dev');$('#tSim').setAttribute('aria-selected',m==='sim');
+  $('#pDev').hidden=m!=='dev';$('#pSim').hidden=m!=='sim';pipC.hidden=m!=='sim';labelsEl.style.display=m==='dev'?'':'none';orbit.enabled=m==='dev';
+  $('#hint').textContent=m==='dev'?'Aylantiring, detal yoki raqamni bosing':'4 kamera · har 15 m da kadr → server';
+  try{history.replaceState(null,'',m==='sim'?'#simulyatsiya':'#korpus')}catch(e){}}
+$('#tDev').onclick=()=>setMode('dev');$('#tSim').onclick=()=>setMode('sim');
+let vw=0,vh=0;
+const ro=new ResizeObserver(()=>{vw=view.clientWidth;vh=view.clientHeight;renderer.setSize(vw,vh,false);dCam.aspect=vw/vh;dCam.updateProjectionMatrix();sCam.aspect=vw/vh;sCam.updateProjectionMatrix();
+  const w=Math.round(Math.max(110,Math.min(vw*.22,230)));tile={w,h:Math.round(w*9/16),g:6}});
+ro.observe(view);
+const clock=new THREE.Clock(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+apply();select('P5');renderLog();renderBars();
+function frame(){
+  if(!RUN){requestAnimationFrame(frame);return}
+  const dt=Math.min(clock.getDelta(),.05);
+  if(vw){
+    if(mode==='dev'){
+      let dirty=false;
+      if(anim){anim.t+=dt/3.4;const t=Math.min(anim.t,1);ex=t<.25?t/.25:1-((t-.25)/.75);ex=ex*ex*(3-2*ex);$('#explode').value=ex;dirty=true;if(anim.t>=1){anim=null;ex=0;$('#explode').value=0}}
+      const lo=lidOpen;lidOpen+=(lidTarget-lidOpen)*Math.min(1,dt*5);if(Math.abs(lidOpen-lo)>1e-4)dirty=true;
+      if(dirty)apply();
+      if(!reduce)blades.rotation.z+=dt*20;
+      orbit.update();renderer.setScissorTest(false);renderer.setViewport(0,0,vw,vh);renderer.setClearColor(0,0);renderer.render(dS,dCam);
+      if(!labelsEl.hidden)for(const id in LBL){const [o,off]=LBL[id];const v=off.clone();o.localToWorld(v);v.project(dCam);const e=numEls[id];e.style.left=((v.x+1)/2*vw)+'px';e.style.top=((1-v.y)/2*vh)+'px';e.style.display=v.z<1?'':'none'}
+    }else{
+      updateSim(dt);
+      renderer.setScissorTest(false);renderer.setViewport(0,0,vw,vh);renderer.render(sS,sCam);
+      const V=VEH[S.veh];V.g.visible=false;SCAMS.forEach(c=>c.coneG.visible=false);packets.forEach(p=>p.m.visible=false);
+      renderer.setScissorTest(true);
+      const ac=activeCams();
+      SCAMS.forEach((c,i)=>{if(!ac.includes(c))return;const r=tileRect(i);renderer.setScissor(r.x,r.y,tile.w,tile.h);renderer.setViewport(r.x,r.y,tile.w,tile.h);renderer.render(sS,c.cam)});
+      renderer.setScissorTest(false);V.g.visible=true;packets.forEach(p=>p.m.visible=true);SCAMS.forEach(c=>c.coneG.visible=ac.includes(c));
+      drawPip();statT+=dt;if(statT>.1){statT=0;updateStats();renderBars()}
+    }
+  }
+  requestAnimationFrame(frame);
+}
+if(location.hash!=='#korpus')setMode('sim');
+let RUN=true;
+addEventListener('message',e=>{if(e.data&&typeof e.data.sim3d==='boolean'){RUN=e.data.sim3d;if(RUN)clock.getDelta()}});
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,select'))return;if(['ArrowDown','ArrowUp','PageDown','PageUp','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();try{parent.postMessage({nav:e.key},'*')}catch(_){}}});
+requestAnimationFrame(frame);
+}
+</script>

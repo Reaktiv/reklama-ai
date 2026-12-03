@@ -59,6 +59,7 @@ cd server && python seed.py && python demo.py && uvicorn app.main:app --port 800
 ```
 
 Jonli server ishlayotgan bo'lsa, unga tegmasdan alohida zaxira demo: `cd server && bash demo-zaxira.sh` (8002-port, `data-demo` papka).
+To'liq sahna ssenariysi va zaxira reja: [DEMO.md](DEMO.md).
 
 `demo.py` 6 ta real holatni butun zanjirdan o'tkazadi: o'zbekcha peshlavha (reklama emas), faqat rus tilidagi
 peshlavha, pasportsiz ustun, yo'lakdagi shtender, pasportsiz reklamali mashina, ruxsatnomali bilbord.
@@ -94,6 +95,7 @@ Testlar: `pip install -r requirements-dev.txt && pytest -q`
 
 ## Hardware
 
+Korpus (foamiksdan): `simulyatsiya/qurilma-3d-v3-foamiks.html` (3D model, yig'ish tartibi) va 1:1 bichish shabloni `simulyatsiya/foamiks-shablon-1x1.svg`. Loyiha rejasi: [PLAN.md](PLAN.md).
 
 **ESP32-CAM** — `hardware/esp32cam/esp32cam.ino`. WiFi, server IP va `CAMERA_ID` ni yozing,
 Arduino IDE da "AI Thinker ESP32-CAM" bilan yuklang. GPS bo'lmasa kamerani joylashuvi bilan ro'yxatdan o'tkazing:

@@ -1,0 +1,492 @@
+<title>Reklama AI taqdimoti</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap">
+<style>
+/* VOICE work: hackathon pitch shown on a projector, read by judges from the Competition Committee
+   IDEA the AI's own detection frame: boxes and labels drawn over the street, pink = violation, sky = legal
+   PICTURE per slide: real street frame, unit grid of 11 000 structures, live rule simulator, vehicle top view with 4 camera cones
+   COLOUR deep sea #0a2540 ground (fixed, one visual world), white ink, sky #8fd3ff, signal pink #ff5c8a, one warm #ffd166 for "check"
+   TYPE Hanken Grotesk 300 very large + Hanken Grotesk
+   LAYOUT 11 full-screen slides, snap scroll, dot rail on the right; on a phone a normal scroll with a thin progress bar */
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0f2f50;--bg3:#143a61;--line:rgba(143,211,255,.22);--ink:#ffffff;--soft:#b9cde3;--sky:#8fd3ff;--pink:#ff5c8a;--warn:#ffd166}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk",Arial,sans-serif;overflow-x:clip}
+a{color:var(--sky)}
+h1,h2,h3{margin:0;font-weight:300;letter-spacing:-.02em;line-height:1.05}
+h1{font-size:clamp(40px,6.2vw,88px)}
+h2{font-size:clamp(30px,3.6vw,52px);max-width:22ch}
+h3{font-size:20px;font-weight:600;letter-spacing:0;line-height:1.25}
+p{margin:0}
+.slide{position:relative;padding-block:clamp(40px,6vh,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(calc(5vw + 28px),16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line)}
+.slide:nth-child(even){background:var(--bg2)}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:28px;align-content:center}
+.lead{font-size:clamp(18px,1.6vw,22px);color:var(--soft);max-width:62ch}
+.soft{color:var(--soft)}
+.small{font-size:14px;color:var(--soft)}
+.src{font-size:13px;color:var(--soft);opacity:.85}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
+.grid2.w{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.panel{background:var(--bg3);border:1px solid var(--line);border-radius:14px;padding:20px}
+.slide:nth-child(even) .panel{background:#183f69}
+.pill{display:inline-block;padding:3px 12px;border-radius:99px;font-size:14px;font-weight:600;white-space:nowrap}
+.p-bad{background:var(--pink);color:#2a0612}.p-ok{background:var(--sky);color:#06223a}.p-warn{background:var(--warn);color:#2d2100}.p-ex{background:#e8eef6;color:#0a2540}
+.big{font-size:clamp(40px,4.4vw,64px);font-weight:300;line-height:1;letter-spacing:-.02em;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:14px}
+.stat{border-top:2px solid var(--pink);padding-top:12px;display:grid;gap:6px}
+.stat .big{color:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer}
+.btn{background:transparent;border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-height:44px}
+.btn:hover{border-color:var(--sky)}
+.btn[aria-pressed=true],.btn.on{background:var(--sky);color:#06223a;border-color:var(--sky)}
+.btn:focus-visible,a:focus-visible{outline:2px solid var(--warn);outline-offset:2px}
+.frame{position:relative;border:2px solid var(--sky);border-radius:4px}
+.frame img{display:block;width:100%;height:auto}
+.tag{position:absolute;top:-2px;left:-2px;transform:translateY(-100%);background:var(--sky);color:#06223a;font-size:13px;font-weight:700;padding:2px 8px;white-space:nowrap}
+.frame.bad{border-color:var(--pink)}.frame.bad .tag{background:var(--pink);color:#2a0612}
+.s3d{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0e1116}
+.s3d iframe{display:block;width:100%;height:min(64svh,720px);min-height:440px;border:0}
+@media(max-width:899px){.s3d iframe{height:86svh}}
+/* rail */
+.rail{position:fixed;right:max(14px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:grid;gap:10px;z-index:5}
+.rail button{width:14px;height:14px;border-radius:3px;border:2px solid var(--sky);background:transparent;padding:0}
+.rail button.on{background:var(--pink);border-color:var(--pink)}
+.count{position:fixed;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--soft);z-index:5;font-variant-numeric:tabular-nums}
+.bar{position:fixed;left:0;top:0;height:3px;background:var(--pink);width:0;z-index:6}
+/* cover */
+.team{display:flex;flex-wrap:wrap;gap:12px 32px}
+.team div{border-left:2px solid var(--sky);padding-left:12px}
+.team b{display:block;font-weight:600}
+/* unit grid */
+.units{display:grid;grid-template-columns:repeat(22,minmax(0,1fr));gap:4px}
+.units i{aspect-ratio:1;border:1px solid rgba(255,92,138,.55);border-radius:2px;display:block}
+.units i.f{background:var(--sky);border-color:var(--sky)}
+/* route */
+.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;position:relative}
+.route::before{content:"";position:absolute;left:6%;right:6%;top:31px;height:4px;background:repeating-linear-gradient(90deg,var(--sky) 0 18px,transparent 18px 30px)}
+.st{position:relative;background:var(--bg3);border:2px solid var(--line);border-radius:14px;padding:14px;text-align:left;display:grid;gap:4px;min-height:44px}
+.st[aria-pressed=true]{border-color:var(--pink)}
+.st .n{width:36px;height:36px;border-radius:50%;background:var(--sky);color:#06223a;display:grid;place-items:center;font-weight:700}
+.st[aria-pressed=true] .n{background:var(--pink);color:#2a0612}
+.token{position:absolute;top:24px;left:6%;width:18px;height:18px;border-radius:4px;background:var(--pink);animation:drive 7s linear infinite;z-index:1}
+@keyframes drive{from{left:6%}to{left:92%}}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.detail ul{margin:0;padding-left:20px;display:grid;gap:6px}
+/* simulator */
+.sim{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.cases{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.case{border:2px solid var(--line);border-radius:8px;padding:0;overflow:hidden;background:#000;min-height:44px}
+.case img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;opacity:.75}
+.case[aria-pressed=true]{border-color:var(--pink)}.case[aria-pressed=true] img{opacity:1}
+.simimg{width:100%;aspect-ratio:4/3;object-fit:contain;background:#000;border-radius:8px;display:block}
+.steps{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{background:var(--bg3);border:1px solid var(--line);border-radius:12px;padding:12px 14px;opacity:.15;transition:opacity .35s}
+.steps li.on{opacity:1}
+.steps .k{font-size:13px;color:var(--sky);font-weight:600}
+.chk{display:grid;grid-template-columns:22px minmax(0,1fr);gap:6px;font-size:15px;margin-top:4px}
+.ok{color:var(--sky)}.no{color:var(--pink)}.wa{color:var(--warn)}
+.verdict{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* AI */
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:15px}
+.row .t{height:22px;background:rgba(143,211,255,.12);border-radius:3px;position:relative}
+.row .t span{position:absolute;inset:0 auto 0 0;background:var(--sky);border-radius:3px;transition:width .6s}
+.row.hl .t span{background:var(--pink)}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stack{display:flex;height:34px;border-radius:4px;overflow:hidden;font-size:13px;font-weight:600}
+.stack div{display:grid;place-items:center;color:#06223a;white-space:nowrap;overflow:hidden}
+@media(max-width:700px){.stack .hm{display:none}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:14px}
+.kpi{border-top:2px solid var(--sky);padding-top:10px}
+.kpi .big{font-size:clamp(34px,3.4vw,48px)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{border:1px solid var(--sky);border-radius:6px;padding:4px 10px;font-size:14px}
+/* law */
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--soft);font-size:14px}
+tr.us td{background:rgba(255,92,138,.12)}
+/* vehicle */
+.fig{position:relative;min-height:320px;background:#0b2a48;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:#0b2a48;stroke-width:4px;fill:#fff;font:600 14px "Hanken Grotesk",Arial,sans-serif}
+.list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.list li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px}
+/* biz */
+.calc{display:grid;gap:10px}
+input[type=range]{width:100%;accent-color:var(--pink);height:32px}
+.out{font-size:clamp(30px,3vw,44px);font-weight:300;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.ask{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.ask ul{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--sky);border-radius:10px;text-decoration:none;color:var(--ink)}
+.links a.main{background:var(--pink);border-color:var(--pink);color:#2a0612;font-weight:700}
+@media(min-width:900px) and (min-height:620px){html{scroll-snap-type:y proximity}.slide{min-height:100svh;display:grid;align-content:center;scroll-snap-align:start}}
+@media(max-width:899px){.rail{display:none}.grid2,.grid2.w,.sim,.detail,.ask{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}.slide{padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}}
+@media(max-width:600px){.cases{grid-template-columns:repeat(3,minmax(0,1fr))}.route{grid-template-columns:repeat(2,minmax(0,1fr))}.route::before,.token{display:none}.units{gap:2px}table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:6.5em minmax(0,1fr) 3em;font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.token{animation:none}.steps li{transition:none}.row .t span{transition:none}}
+</style>
+
+<div class="bar" id="bar"></div>
+<nav class="rail" id="rail" aria-label="Bo’limlar"></nav>
+<div class="count" id="count">1 / 10</div>
+
+<main id="deck">
+
+<section class="slide" id="boshi" data-name="Kirish">
+ <div class="wrap grid2 w" style="align-items:center">
+  <div style="display:grid;gap:26px">
+   <p class="small">AI Competition &amp; Consumer Protection Challenge, 04 · AI for Advertising Compliance<br>Toshkent, 3-dekabr 2026</p>
+   <h1>Ko’chadagi noqonuniy reklamani AI topadi</h1>
+   <p class="lead">Avtobus va mashina tomidagi 4 kamerali qurilma shaharni aylanadi. Server reklamani topadi, uni ruxsatnomalar reyestri va qonun bilan solishtiradi. Inspektor esa tayyor dalil varaqasini oladi.</p>
+   <div class="team">
+    <div><b>Itolmasov O’lmasjon</b><span class="soft">Software muhandis</span></div>
+    <div><b>Axmedov Xojiakbar</b><span class="soft">Hardware & Software muhandis</span></div>
+   </div>
+  </div>
+  <figure style="margin:0;display:grid;gap:10px">
+   <div class="frame bad" style="margin-top:22px"><span class="tag">Toshkent ko’chasi · belgilangan reklamalar</span><img src="img/kocha-027.jpg" alt="Toshkent ko’chasidagi kadr, reklamalar ramkaga olingan" width="900" height="506"></div>
+   <figcaption class="small">O’qitish to’plamidan haqiqiy kadr. Har bir ramka bitta reklama obyekti.</figcaption>
+  </figure>
+ </div>
+</section>
+
+<section class="slide" id="muammo" data-name="Muammo">
+ <div class="wrap">
+  <h2>Toshkentdagi 11 000 konstruksiyadan faqat 857 tasi talabga mos edi</h2>
+  <div class="grid2" style="align-items:center">
+   <div style="display:grid;gap:10px">
+    <div class="units" id="units" role="img" aria-label="110 katak, har biri 100 konstruksiya; 8,57 katak talabga mos"></div>
+    <p class="small"><span class="ok">■</span> talabga mos (857) &nbsp; <span class="no">□</span> pasporti yo’q yoki dizayn-kodga mos emas. 1 katak = 100 konstruksiya.</p>
+    <p class="src">gazeta.uz, 14.11.2024 (2022-yil ma’lumoti)</p>
+   </div>
+   <div class="stats">
+    <div class="stat"><span class="big">16%</span><span>9 435 tekshiruvning 16 foizida yozuv faqat chet tilida</span><span class="src">spot.uz, 28.10.2023</span></div>
+    <div class="stat"><span class="big">390 / 470</span><span>tekshirilgan reklamali mashinada pasport yo’q</span><span class="src">spot.uz, 13.11.2025</span></div>
+    <div class="stat"><span class="big">4</span><span>inspektor butun Toshkentni kuzatadi, qonun esa har 6 oyda tekshirishni talab qiladi</span><span class="src">gazeta.uz, 14.11.2024; VMQ 104</span></div>
+    <div class="stat"><span class="big">1 600+</span><span>obyekt bir kunlik reydda olib tashlandi. Reydlarda qonuniy axborot yozuvlari ham olindi</span><span class="src">spot.uz, 17.11.2024; 13.03.2026</span></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="yechim" data-name="Yechim">
+ <div class="wrap">
+  <h2>Transport aylanadi, AI topadi, qonun hal qiladi, inspektor tasdiqlaydi</h2>
+  <div class="route" id="route"><span class="token" aria-hidden="true"></span></div>
+  <div class="panel detail" id="detail" aria-live="polite"></div>
+ </div>
+</section>
+
+<section class="slide" id="simulyator" data-name="Simulyator">
+ <div class="wrap">
+  <h2>Sinab ko’ring: kadrdan qarorgacha 4 qadam</h2>
+  <div class="sim">
+   <div style="display:grid;gap:12px">
+    <div class="cases" id="cases" role="group" aria-label="Holatni tanlang"></div>
+    <img class="simimg" id="simimg" src="img/2-faqat-ruscha.jpg" alt="">
+    <p class="small">6 ta sahna chizilgan, AI va OCR natijasi oldindan berilgan. Qonuniylik qarori serverning haqiqiy javobi (demo.py).</p>
+   </div>
+   <div style="display:grid;gap:12px">
+    <ol class="steps" id="steps"></ol>
+    <button class="btn" id="replay" type="button">Qayta ko’rsatish</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="ai" data-name="YOLO">
+ <div class="wrap">
+  <h2>736 ta Toshkent rasmida o’qitildi, ko’rmagan rasmlarda reklamalarning ~52% ini topadi</h2>
+  <div class="kpis">
+   <div class="kpi"><div class="big">0.76</div><span class="small">mAP50, validatsiya (v7)</span></div>
+   <div class="kpi"><div class="big">0.46</div><span class="small">F1, ko’cha testi: 58 rasm, 156 reklama</span></div>
+   <div class="kpi"><div class="big">~52%</div><span class="small">reklamani topadi, topganining ~41% i to’g’ri</span></div>
+   <div class="kpi"><div class="big">0.4–1 s</div><span class="small">bir kadr, RTX 2050 (4 GB)</span></div>
+  </div>
+  <div class="grid2">
+   <div class="panel" style="display:grid;gap:14px">
+    <h3>Ma’lumot: 736 haqiqiy + 300 sun’iy rasm</h3>
+    <div class="stack" aria-label="Rasmlar qismlar bo’yicha">
+     <div style="flex:196;background:#8fd3ff"><span class="hm">1-qism </span>196</div><div style="flex:100;background:#b7e3ff"><span class="hm">2-qism </span>100</div><div style="flex:137;background:#8fd3ff"><span class="hm">3-qism </span>137</div><div style="flex:303;background:#b7e3ff"><span class="hm">4-qism </span>303</div><div style="flex:300;background:#ffd166">sun’iy 300</div>
+    </div>
+    <p class="small">O’qitish 572 haqiqiy + 300 sun’iy, validatsiya 58, test 58. Test rasmlarini model hech qachon ko’rmagan.</p>
+    <div class="tabs" role="group" aria-label="Grafik">
+     <button class="btn on" type="button" data-chart="cls" aria-pressed="true">Tur bo’yicha F1 (test)</button>
+     <button class="btn" type="button" data-chart="ver" aria-pressed="false">Versiyalar, mAP50 (validatsiya)</button>
+    </div>
+    <div class="rows" id="chart"></div>
+    <p class="small" id="chartnote"></p>
+   </div>
+   <div style="display:grid;gap:14px">
+    <h3>Jonli tizim qanday ishlaydi</h3>
+    <div class="chips"><span>YOLO-World (matn bo’yicha)</span><span>o’zimiz o’qitgan YOLOv8</span><span>CLIP tekshiruvi</span><span>har tur uchun o’z chegarasi</span><span>2 kadr tasdig’i</span><span>EasyOCR, GPU</span></div>
+    <figure style="margin:0;display:grid;gap:8px">
+     <img src="img/turlar.jpg" alt="Belgilangan reklama turlari: banner, bilbord, mashinadagi, shtender, ustundagi, peshlavha" style="border-radius:8px;max-height:300px;object-fit:cover;object-position:top;width:100%" width="1000" height="1043">
+     <figcaption class="small">Belgilash namunalari: banner, bilbord, mashinadagi, shtender, ustundagi, peshlavha.</figcaption>
+    </figure>
+    <p class="soft">Eng katta foyda qurilma kamerasidan olingan rasmlardan keladi: 100–200 ta shunday rasm bilan F1 0.55–0.60 gacha chiqishini kutyapmiz (bizning baho).</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="qonun" data-name="Qonun">
+ <div class="wrap">
+  <h2>Har bir qaror modda bilan tushuntiriladi</h2>
+  <div class="tabs" id="lawtabs" role="tablist" aria-label="Qoidalar"></div>
+  <div class="scroll"><table><thead><tr><th style="width:38%">Holat</th><th style="width:16%">Natija</th><th>Asos</th></tr></thead><tbody id="lawbody"></tbody></table></div>
+  <div class="stats">
+   <div class="stat" style="border-color:var(--sky)"><span class="big">74</span><span>avtomatik test qoidalarni tekshiradi</span></div>
+   <div class="stat" style="border-color:var(--sky)"><span class="big" style="font-size:clamp(30px,2.8vw,42px)">13.10.2026</span><span>VMQ qarori: o’z binosidagi nom yozuvi reklama emas, fasaddan tashqaridagi ustun va stend reklama</span></div>
+   <div class="stat" style="border-color:var(--sky)"><span class="big">0</span><span>avtomatik jarima: oxirgi qarorni inspektor qabul qiladi</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="qurilma" data-name="Qurilma">
+ <div class="wrap">
+  <h2>4 kamera, 360°: avtobus marshrutni har kuni o’zi aylanadi</h2>
+  <div class="grid2 w">
+   <div style="display:grid;gap:12px">
+    <div class="tabs" role="group" aria-label="Transport">
+     <button class="btn on" type="button" data-veh="bus" aria-pressed="true">Avtobusda</button>
+     <button class="btn" type="button" data-veh="car" aria-pressed="false">Mashinada</button>
+    </div>
+    <div class="fig"><svg id="veh" viewBox="0 0 800 360" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Transportning yuqoridan ko’rinishi, 4 kamera ko’rish maydoni"></svg></div>
+    <p class="small"><span style="color:var(--pink)">■</span> qoidabuzarlik, <span style="color:var(--sky)">■</span> qonuniy reklama</p>
+    <p class="small" id="vehnote"></p>
+   </div>
+   <div style="display:grid;gap:16px">
+    <div class="panel"><h3>Ichida</h3>
+     <ul class="list" style="margin-top:10px">
+      <li><span class="ok">●</span><span>Raspberry Pi 4</span></li>
+      <li><span class="ok">●</span><span>4 ta USB kamera: old, orqa, chap, o’ng (quvvatli USB hub orqali)</span></li>
+      <li><span class="ok">●</span><span>GPS moduli NEO-6M</span></li>
+      <li><span class="ok">●</span><span>4G modem, internet yo’q bo’lsa kadrlar navbatda saqlanadi</span></li>
+      <li><span class="ok">●</span><span>Foamiks korpus v4: GPS va 4G signalini to’smaydi</span></li>
+     </ul>
+    </div>
+    <div class="panel"><h3>Prototip holati (bugun)</h3>
+     <ul class="list" style="margin-top:10px">
+      <li><span class="ok">✓</span><span>Pi 4 (1 GB) o’rnatildi, Wi-Fi va OpenCV ishlaydi</span></li>
+      <li><span class="ok">✓</span><span>2 ta USB kamera kadr beradi (old va orqa)</span></li>
+      <li><span class="wa">…</span><span>GPS ulanishi va serverga yuborish sinovda</span></li>
+     </ul>
+     <p style="margin-top:12px"><a href="https://claude.ai/artifact/GFkgL4mmtqN1rMZXgc5CYP">4 kamerali korpusning 3D modeli</a></p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="sim3d" data-name="3D simulyatsiya">
+ <div class="wrap" style="gap:18px">
+  <h2 style="max-width:none">3D simulyatsiya: 4 kamera ko’chani qanday ko’radi</h2>
+  <div class="s3d"><iframe id="s3d" src="sim3d.html#simulyatsiya" title="Avtobus ko’chadan o’tadi, 4 kamera reklamalarni suratga olib serverga yuboradi" loading="lazy"></iframe></div>
+  <p class="small">Yashil belgi: qonuniy, qizil: noqonuniy. “Faqat old kamera” ni bosing: teskari qaragan bilbord va yondagi peshlavhalar o’tkazib yuboriladi. Ko’cha va reklamalar namuna uchun to’qilgan. <a href="sim3d.html#simulyatsiya" target="_blank" rel="noopener">To’liq ekranda ochish</a></p>
+ </div>
+</section>
+
+<section class="slide" id="analoglar" data-name="Analoglar">
+ <div class="wrap">
+  <h2>Bu yo’nalish dunyoda ishlayapti, lekin O’zbekiston qonunini bilmaydi</h2>
+  <div class="scroll"><table>
+   <thead><tr><th>Kim</th><th>Kamera qayerda</th><th>Nima qiladi</th><th>Yil</th></tr></thead>
+   <tbody>
+    <tr><td>Gonkong, EMSD</td><td>Patrul mashinasida</td><td>Yo’l bo’yidagi peshlavhalarni topadi, xavflilarini ajratadi</td><td>2024, sinov</td></tr>
+    <tr><td>Pusan, Koreya</td><td>Mashinada, 4 kanalli kamera</td><td>Noqonuniy bannerlarni topadi, dashboard</td><td>2024</td></tr>
+    <tr><td>Varanasi, Hindiston</td><td>Elektromobilda 360° kamera va dron</td><td>Ruxsatsiz reklama shitlari, avtomatik ogohlantirish</td><td>2025</td></tr>
+    <tr><td>NtechLab, Rossiya</td><td>Jamoat transporti va shahar kameralari</td><td>Noqonuniy reklama va graffiti</td><td>2026, pilot</td></tr>
+    <tr class="us"><td><b>Bizning tizim</b></td><td>Avtobus va mashinada, 4 kamera</td><td>Reklama turi + reyestr va QR + davlat tili + taqiqlangan kontent, har biri modda bilan</td><td>2026</td></tr>
+   </tbody>
+  </table></div>
+  <p class="src">Manbalar: <a href="https://inno.emsd.gov.hk/en/it-wish-list/index_id_672.html">EMSD W-0537</a>, <a href="https://apolitical.co/en/navigator/case-studies/development-and-service-demonstration-of-ai-based-illegal-banner-detection-technology">Apolitical / NIA</a>, <a href="https://thelogicalindian.com/varanasi-mayor-unveils-ai-powered-vehicle-with-drones-to-detect-and-remove-illegal-hoardings">The Logical Indian, 06.09.2025</a>, <a href="https://tech.az/en/posts/artificial-intelligence-to-identify-graffiti-and-illegal-advertising-is-being-tested-in-russia-6657">tech.az, 26.03.2026</a></p>
+ </div>
+</section>
+
+<section class="slide" id="biznes" data-name="Biznes">
+ <div class="wrap">
+  <h2>Bitta qurilma 175 $, butun tahlil bitta GPU serverda</h2>
+  <div class="grid2">
+   <div class="panel" style="display:grid;gap:12px">
+    <h3>Qurilma tannarxi</h3>
+    <div class="rows" id="bom"></div>
+    <div class="calc" style="margin-top:6px">
+     <label for="ndev">Qurilmalar soni: <b id="ndevv">10</b></label>
+     <input type="range" id="ndev" min="1" max="100" value="10">
+     <div><span class="out" id="capex">1 750 $</span> <span class="small">qurilmalar uchun jami</span></div>
+    </div>
+   </div>
+   <div class="panel" style="display:grid;gap:12px">
+    <h3>Byudjetga qaytadigan yig’im (hisob)</h3>
+    <p class="small">3 082 ta ruxsatsiz obyekt (anhor.uz, 18.09.2023). Har biri legallashganda pasport yig’imi 370 800 so’m.</p>
+    <label for="leg">Legallashgan ulush: <b id="legv">20%</b></label>
+    <input type="range" id="leg" min="0" max="100" value="20" step="5">
+    <div><span class="out" id="fee">228 412 800 so’m</span></div>
+    <p class="small" id="legn">616 ta obyekt × 370 800 so’m</p>
+   </div>
+  </div>
+  <div class="cards">
+   <div class="panel"><h3>Hokimlik va Raqobat qo’mitasi</h3><p class="soft" style="margin-top:6px">Oylik obuna: xarita, dalil varaqalari, hisobotlar. 4 inspektor reyd o’rniga tayyor ro’yxat bilan ishlaydi.</p></div>
+   <div class="panel"><h3>Avtobus parki</h3><p class="soft" style="margin-top:6px">Hamkor: qurilma avtobusga o’rnatiladi, nazorat qo’shimcha yurishsiz bo’ladi.</p></div>
+   <div class="panel"><h3>Server</h3><p class="soft" style="margin-top:6px">Pilot 4 GB GPU’da ishlaydi. Shahar bo’yicha 20–50 kamera uchun 12 GB GPU’li bitta server yetadi (taxmin).</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="slide" id="yakun" data-name="So’rov">
+ <div class="wrap">
+  <h2>So’rovimiz: 1 tuman, 1 avtobus marshruti, 1 oylik pilot</h2>
+  <div class="ask">
+   <div class="panel"><h3>Bizga kerak</h3><ul><li>Tuman hokimligi bilan hamkorlik</li><li>Reklama pasportlari reyestriga kirish (koordinatasi bilan)</li><li>Qurilma o’rnatiladigan 1 ta avtobus</li></ul></div>
+   <div class="panel"><h3>Biz beramiz</h3><ul><li>Tumanning to’liq reklama xaritasi: qonuniy, qoidabuzarlik, tekshirish kerak</li><li>Har bir holat uchun dalil varaqasi</li><li>Qurilma kameralaridan yig’ilgan rasmlar bilan yaxshilangan model</li></ul></div>
+  </div>
+  <div style="display:grid;gap:10px">
+   <h3>Jonli demo</h3>
+   <div class="links"><a class="main" href="http://10.239.28.10:8001">Jonli dashboard</a><a href="http://10.239.28.10:8002">Zaxira demo (6 holat)</a></div>
+   <p class="small">Havolalar faqat hakatondagi lokal tarmoqda ochiladi.</p>
+  </div>
+  <div class="team"><div><b>Itolmasov O’lmasjon</b><span class="soft">Software muhandis</span></div><div><b>Axmedov Xojiakbar</b><span class="soft">Hardware & Software muhandis</span></div></div>
+ </div>
+</section>
+
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fmt=n=>Math.round(n).toLocaleString('ru-RU').replace(/ /g,' ');
+
+/* deck navigation */
+const slides=$$('.slide'); const rail=$('#rail'); let cur=0;
+rail.innerHTML=slides.map((s,i)=>`<button type="button" aria-label="${i+1}. ${s.dataset.name}" title="${s.dataset.name}"></button>`).join('');
+const dots=[...rail.children];
+dots.forEach((d,i)=>d.addEventListener('click',()=>go(i)));
+function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[i].scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}
+function mark(i){cur=i;dots.forEach((d,j)=>d.classList.toggle('on',j===i));$('#count').textContent=`${i+1} / ${slides.length}`;$('#bar').style.width=`${(i+1)/slides.length*100}%`;try{history.replaceState(null,'','#'+slides[i].id)}catch(e){}}
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)mark(slides.indexOf(e.target))})},{threshold:.55});
+slides.forEach(s=>io.observe(s));
+addEventListener('keydown',e=>{
+ if(e.target.closest&&e.target.closest('input,textarea,select'))return;
+ if(['ArrowDown','PageDown','ArrowRight'].includes(e.key)||(e.key===' '&&!e.target.closest('button'))){e.preventDefault();go(cur+1)}
+ else if(['ArrowUp','PageUp','ArrowLeft'].includes(e.key)){e.preventDefault();go(cur-1)}
+ else if(e.key==='Home'){e.preventDefault();go(0)}else if(e.key==='End'){e.preventDefault();go(slides.length-1)}
+});
+/* 3D simulation: run only while visible, arrow keys from inside it still turn slides */
+const s3d=$('#s3d');let s3dOn=false;
+const s3dTell=()=>{try{s3d.contentWindow.postMessage({sim3d:s3dOn},'*')}catch(e){}};
+new IntersectionObserver(es=>{es.forEach(e=>{s3dOn=e.isIntersecting;s3dTell()})},{threshold:.15}).observe(s3d);
+s3d.addEventListener('load',s3dTell);
+addEventListener('message',e=>{if(e.source!==s3d.contentWindow||!e.data||!e.data.nav)return;if(['ArrowDown','PageDown','ArrowRight'].includes(e.data.nav))go(cur+1);else go(cur-1)});
+const start=slides.findIndex(s=>'#'+s.id===location.hash);
+if(start>0)setTimeout(()=>slides[start].scrollIntoView({block:'start'}),60);
+mark(Math.max(0,start));
+
+/* unit grid: 11 000 structures, 1 cell = 100 */
+$('#units').innerHTML=Array.from({length:110},(_,i)=>{
+ if(i<8)return '<i class="f"></i>';
+ if(i===8)return '<i style="background:linear-gradient(90deg,var(--sky) 57%,transparent 57%);border-color:var(--sky)"></i>';
+ return '<i></i>'}).join('');
+
+/* route */
+const ST=[
+ {n:'Qurilma',s:'4 kamera, GPS, 4G',a:['Avtobus yoki mashina tomida, 4 kamera: old, orqa, chap, o’ng','Kadr GPS koordinatasi bilan yuboriladi','Faqat sahna o’zgarganda yuboradi, xira kadr tashlanadi'],b:['Internet uzilsa kadrlar navbatda saqlanadi','Quvvat: avtobusda 24 V, mashinada 12 V','Prototip: Raspberry Pi 4, 2 USB kamera, NEO-6M GPS']},
+ {n:'AI',s:'Nima turibdi?',a:['YOLO-World va o’zimiz o’qitgan YOLOv8 reklamani topadi','CLIP turni qayta tekshiradi, har tur uchun o’z chegarasi','Natija 2 kadrda tasdiqlansa hisobga olinadi'],b:['EasyOCR yozuvni va davlat raqamini o’qiydi (GPU)','Har bir so’z tili: o’zbek lotin/kirill, rus, ingliz','RTX 2050 da bir kadr 0.4–1 soniya']},
+ {n:'Qonun',s:'Qonuniymi?',a:['Reyestr: 40 m ichida ruxsatnoma bormi','QR kod reyestrdagi pasportga mosmi','Reklamasiz hudud (+50 m bufer), taqiqlangan tur'],b:['Davlat tili: faqat chet tilida yoki chet tili 40% dan ko’p','Transport reklamasi pasporti (raqam bo’yicha)','Taqiqlangan kontent: alkogol, tamaki, qimor va boshqalar']},
+ {n:'Inspektor',s:'Xarita va dalil',a:['Dashboard: xaritada qoidabuzarliklar','Dalil varaqasi: rasm, koordinata, vaqt, necha marta ko’rilgan, modda','Bir joydagi takrorlar bitta ishga birlashadi (25 m, 24 soat)'],b:['Tugmalar: Tasdiqlash, Xato, Olib tashlandi','“Xato” belgilari keyingi o’qitishga ketadi','Tizim jarima solmaydi, qarorni inspektor qabul qiladi']}];
+const route=$('#route');
+route.insertAdjacentHTML('beforeend',ST.map((s,i)=>`<button type="button" class="st" data-i="${i}" aria-pressed="${i===1}"><span class="n">${i+1}</span><b>${s.n}</b><span class="small">${s.s}</span></button>`).join(''));
+function showSt(i){$$('.st').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));const s=ST[i];$('#detail').innerHTML=`<ul>${s.a.map(x=>`<li>${x}</li>`).join('')}</ul><ul>${s.b.map(x=>`<li>${x}</li>`).join('')}</ul>`}
+route.addEventListener('click',e=>{const b=e.target.closest('.st');if(b)showSt(+b.dataset.i)});
+showSt(1);
+
+/* simulator */
+const PL='MJtK 178-1-modda 2-qism; VMQ 104-son', LG='“Reklama to’g’risida”gi Qonun 6-modda; “Davlat tili haqida”gi Qonun 20-modda', VH='VMQ 13.10.2026 qarori; MJtK 178-1-modda 2-qism';
+const C=[
+ {img:'1-ozbekcha-peshlavha',t:'O’zbekcha peshlavha',ai:'O’z binosidagi peshlavha (kirish ustida), ishonch 0.90',ocr:'“Oziq-ovqat do’koni” · o’zbek (lotin)',ck:[['ok','Turkum: o’z binosidagi nom yozuvi, pasport talab qilinmaydi'],['ok','Davlat tilida yozilgan'],['ok','Taqiqlangan kontent yo’q']],v:['p-ex','Reklama emas'],why:'O’z binosidagi peshlavha',art:'VMQ 13.10.2026 qarori'},
+ {img:'2-faqat-ruscha',t:'Faqat ruscha peshlavha',ai:'O’z binosidagi peshlavha, ishonch 0.90',ocr:'“Магазин Продукты” · rus',ck:[['ok','Turkum: o’z binosidagi nom yozuvi, pasport talab qilinmaydi'],['no','Yozuv faqat chet tilida, davlat tilida matn yo’q'],['ok','Taqiqlangan kontent yo’q']],v:['p-bad','Qoidabuzarlik'],why:'Davlat tili buzilgan',art:LG},
+ {img:'3-pasportsiz-ustun',t:'Fasaddan tashqari ustun',ai:'Alohida turgan ustun, ishonch 0.90',ocr:'“Dorixona” · o’zbek (lotin)',ck:[['wa','Turkum: fasaddan tashqarida, o’lchamidan qat’i nazar reklama'],['ok','Reklamasiz hududda emas'],['no','40 m ichida ruxsatnoma (pasport) yo’q'],['ok','Davlat tilida yozilgan']],v:['p-bad','Qoidabuzarlik'],why:'Pasportsiz joylashtirilgan',art:PL},
+ {img:'4-shtender',t:'Yo’lakdagi shtender',ai:'Shtender (A-taxta), ishonch 0.90',ocr:'“Coffee Sale” · ingliz',ck:[['no','Bu turdagi konstruksiya Toshkentda taqiqlangan'],['no','40 m ichida ruxsatnoma yo’q'],['no','Yozuv faqat chet tilida']],v:['p-bad','Qoidabuzarlik'],why:'3 ta buzilish',art:PL+'; '+LG},
+ {img:'5-pasportsiz-mashina',t:'Reklamali mashina',ai:'Mashinadagi reklama, ishonch 0.90',ocr:'Raqam “01 A 777 AA” · “Mebel arzon narxda” · o’zbek',ck:[['ok','Davlat raqami o’qildi'],['no','Transport reklamasi reyestrida bu raqamga pasport yo’q'],['ok','Davlat tilida yozilgan']],v:['p-bad','Qoidabuzarlik'],why:'Transport reklamasi pasportsiz',art:VH},
+ {img:'6-ruxsatnomali-bilbord',t:'Ruxsatnomali bilbord',ai:'Bilbord, ishonch 0.90',ocr:'“Yangi uylar” · o’zbek (lotin)',ck:[['ok','Reklamasiz hududda emas'],['ok','40 m ichida ruxsatnoma bor: RX-2026-0001, 2027-12-31 gacha'],['ok','Davlat tilida, taqiqlangan kontent yo’q']],v:['p-ok','Qonuniy'],why:'Ruxsatnoma amal qilyapti',art:'Reyestr: RX-2026-0001'}];
+const IC={ok:'✓',no:'✗',wa:'!'};
+$('#cases').innerHTML=C.map((c,i)=>`<button type="button" class="case" data-i="${i}" aria-pressed="${i===1}" title="${c.t}"><img src="img/${c.img}.jpg" alt="${c.t}" loading="lazy"></button>`).join('');
+let timers=[];
+function sim(i,anim){
+ timers.forEach(clearTimeout);timers=[];
+ const c=C[i];$$('.case').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i));
+ const im=$('#simimg');im.src=`img/${c.img}.jpg`;im.alt=c.t;
+ $('#steps').innerHTML=`<li><div class="k">1 · AI topdi</div>${c.ai}</li><li><div class="k">2 · OCR o’qidi</div>${c.ocr}</li><li><div class="k">3 · Qoidalar</div>${c.ck.map(([s,x])=>`<div class="chk"><b class="${s}">${IC[s]}</b><span>${x}</span></div>`).join('')}</li><li><div class="k">4 · Qaror</div><div class="verdict"><span class="pill ${c.v[0]}">${c.v[1]}</span><span>${c.why}</span></div><div class="small" style="margin-top:6px">${c.art}</div></li>`;
+ const li=$$('#steps li');
+ if(!anim||RM){li.forEach(l=>l.classList.add('on'));return}
+ li.forEach((l,k)=>timers.push(setTimeout(()=>l.classList.add('on'),250+k*550)));
+}
+$('#cases').addEventListener('click',e=>{const b=e.target.closest('.case');if(b)sim(+b.dataset.i,true)});
+$('#replay').addEventListener('click',()=>{const b=$('.case[aria-pressed=true]');sim(b?+b.dataset.i:1,true)});
+sim(1,false);
+
+/* AI charts */
+const CH={
+ cls:{rows:[['Peshlavha',.63],['Shtender',.58],['Bilbord',.44],['Mashinadagi',.33],['Banner',.26],['Ustundagi',.21]],hl:[],note:'F1, jonli tizim, model ko’rmagan 58 rasm (156 reklama). Kuchsiz joy: ustundagi, banner va mashinadagi reklama.'},
+ ver:{rows:[['v1',.56],['v2',.45],['v3 jonlida',.76],['v4',.76],['v5',.79],['v6',.80],['v7',.756]],hl:[2],note:'Validatsiya to’plami versiyalar orasida kengaygan. Jonlida v3 qoldi: ko’cha testida v4–v7 undan yaxshi chiqmadi.'}};
+function chart(k){const c=CH[k];$('#chart').innerHTML=c.rows.map((r,i)=>`<div class="row${c.hl.includes(i)?' hl':''}"><span>${r[0]}</span><div class="t"><span style="width:${r[1]*100}%"></span></div><span class="v">${r[1].toFixed(k==='ver'&&r[1]===.756?3:2)}</span></div>`).join('');$('#chartnote').textContent=c.note;$$('[data-chart]').forEach(b=>{const on=b.dataset.chart===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+$$('[data-chart]').forEach(b=>b.addEventListener('click',()=>chart(b.dataset.chart)));
+chart('cls');
+
+/* law tabs */
+const LAW={
+ 'Joylashtirish':[['40 m ichida ruxsatnoma yo’q','bad','Qoidabuzarlik',PL],['Ruxsatnoma muddati o’tgan','bad','Qoidabuzarlik',PL],['Reklamasiz hudud (+50 m bufer)','bad','Qoidabuzarlik',PL],['QR kod reyestrda yo’q yoki boshqa manzilniki','bad','Qoidabuzarlik',PL],['Taqiqlangan tur (shtender, daraxtdagi banner)','bad','Qoidabuzarlik',PL]],
+ 'Davlat tili':[['Yozuv faqat chet tilida','bad','Qoidabuzarlik',LG],['Chet tilidagi matn 40% dan ko’p','warn','Tekshirish kerak',LG],['Tovar belgilari (brend nomi)','ok','Hisobga olinmaydi',LG]],
+ 'Transport':[['Reklamali mashina, pasport yo’q','bad','Qoidabuzarlik',VH],['Pasport muddati o’tgan','bad','Qoidabuzarlik',VH],['Davlat raqami o’qilmadi','warn','Tekshirish kerak',VH]],
+ 'Peshlavha':[['O’z binosidagi nom va faoliyat turi','ex','Reklama emas','VMQ 13.10.2026 qarori'],['Peshlavhada aksiya yoki narx','warn','Tekshirish kerak','“Reklama to’g’risida”gi Qonun 2-modda; '+PL],['Fasaddan tashqaridagi ustun yoki stend','bad','Reklama, pasport kerak',PL]],
+ 'Taqiqlangan kontent':[['Alkogol','bad','Qoidabuzarlik','O’RQ-776, 38–39-moddalar'],['Tamaki, vape, nikotin','bad','Qoidabuzarlik','O’RQ-776, 40-modda'],['Qimor, kazino, bukmeker','bad','Qoidabuzarlik','O’RQ-776, 46-modda'],['Giyohvand modda, odobsiz mazmun','bad','Qoidabuzarlik','O’RQ-776, 16-modda'],['Qurol, dori va davo va’dasi, energetik ichimlik, valyutadagi narx','warn','Tekshirish kerak','O’RQ-776, 41, 34, 37, 16-moddalar']]};
+const PC={bad:'p-bad',warn:'p-warn',ok:'p-ok',ex:'p-ex'};
+const keys=Object.keys(LAW);
+$('#lawtabs').innerHTML=keys.map((k,i)=>`<button class="btn${i===0?' on':''}" type="button" role="tab" aria-selected="${i===0}" data-k="${k}">${k}</button>`).join('');
+function law(k){$('#lawbody').innerHTML=LAW[k].map(r=>`<tr><td>${r[0]}</td><td><span class="pill ${PC[r[1]]}">${r[2]}</span></td><td class="soft">${r[3]}</td></tr>`).join('');$$('#lawtabs .btn').forEach(b=>{const on=b.dataset.k===k;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)})}
+$('#lawtabs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)law(b.dataset.k)});
+law(keys[0]);
+
+/* vehicle top view */
+const V={bus:{L:500,W:96,col:'#ffd166',note:'Avtobus: quvvat 24 V dan 5 V ga (DC-DC). Marshrutni har kuni o’zi aylanadi, nazorat uchun alohida mashina va haydovchi kerak emas.'},car:{L:230,W:96,col:'#8fd3ff',note:'Mashina: quvvat 12 V, korpus 4 ta magnit bilan tomga 1 daqiqada qo’yiladi. Inspektor istalgan ko’chaga boradi.'}};
+function veh(k){
+ const v=V[k],cx=400,cy=180,x0=cx-v.L/2,y0=cy-v.W/2;
+ const signs=[[90,38,'bad'],[250,38,'ok'],[560,38,'bad'],[700,38,'ok'],[150,322,'ok'],[420,322,'bad'],[640,322,'bad']];
+ const cone=(d,c)=>`<path d="${d}" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-opacity=".7" stroke-width="1.5"/>`;
+ const fx=x0+v.L, bx=x0;
+ $('#veh').innerHTML=`
+ <rect x="0" y="0" width="800" height="56" fill="#123659"/><rect x="0" y="304" width="800" height="56" fill="#123659"/>
+ <line x1="0" y1="180" x2="800" y2="180" stroke="#8fd3ff" stroke-opacity=".35" stroke-width="3" stroke-dasharray="26 18"/>
+ ${signs.map(([x,y,s])=>`<rect x="${x-26}" y="${y-12}" width="52" height="24" rx="3" fill="none" stroke="${s==='bad'?'#ff5c8a':'#8fd3ff'}" stroke-width="3"/>`).join('')}
+ ${cone(`M${cx} ${cy} L${cx-170} 56 L${cx+170} 56 Z`,'#8fd3ff')}
+ ${cone(`M${cx} ${cy} L${cx-170} 304 L${cx+170} 304 Z`,'#8fd3ff')}
+ ${cone(`M${fx} ${cy} L800 ${cy-110} L800 ${cy+110} Z`,'#8fd3ff')}
+ ${cone(`M${bx} ${cy} L0 ${cy-110} L0 ${cy+110} Z`,'#8fd3ff')}
+ <rect x="${x0}" y="${y0}" width="${v.L}" height="${v.W}" rx="${k==='bus'?10:30}" fill="${v.col}"/>
+ <rect x="${x0+8}" y="${y0+8}" width="${v.L-16}" height="${v.W-16}" rx="${k==='bus'?6:22}" fill="#000" fill-opacity=".12"/>
+ <rect x="${cx-22}" y="${cy-22}" width="44" height="44" rx="6" fill="#0a2540" stroke="#ff5c8a" stroke-width="3"/>
+ <text x="${cx}" y="84" text-anchor="middle">Chap kamera</text>
+ <text x="${cx}" y="288" text-anchor="middle">O’ng kamera</text>
+ <text x="${Math.min(fx+12,700)}" y="${cy-40}">Old</text>
+ <text x="${Math.max(bx-50,10)}" y="${cy-40}">Orqa</text>`;
+ $('#vehnote').textContent=v.note;
+ $$('[data-veh]').forEach(b=>{const on=b.dataset.veh===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+}
+$$('[data-veh]').forEach(b=>b.addEventListener('click',()=>veh(b.dataset.veh)));
+veh('bus');
+
+/* business */
+const BOM=[['Raspberry Pi 4',100],['Kameralar',50],['4G modem',15],['GPS',5],['Korpus',5]];
+const tot=BOM.reduce((a,b)=>a+b[1],0);
+$('#bom').innerHTML=BOM.map(r=>`<div class="row"><span>${r[0]}</span><div class="t"><span style="width:${r[1]/100*100}%"></span></div><span class="v">${r[1]} $</span></div>`).join('')+`<div class="row hl"><b>Jami</b><div></div><b class="v">${tot} $</b></div>`;
+function capex(){const n=+$('#ndev').value;$('#ndevv').textContent=n;$('#capex').textContent=fmt(n*tot)+' $'}
+function fee(){const p=+$('#leg').value,n=Math.round(3082*p/100);$('#legv').textContent=p+'%';$('#fee').textContent=fmt(n*370800)+' so’m';$('#legn').textContent=`${fmt(n)} ta obyekt × 370 800 so’m`}
+$('#ndev').addEventListener('input',capex);$('#leg').addEventListener('input',fee);capex();fee();
+}
+</script>

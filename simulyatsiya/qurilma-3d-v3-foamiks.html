@@ -1,0 +1,308 @@
+<title>Foamiks korpus v3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a maker's build sheet for a hackathon device
+   IDEA engineering datasheet for a hand-cut PVC foam box: model, cut sheet, steps
+   PICTURE live 3D model of the enclosure with explode slider; full-width 1:1 cut sheet below
+   COLOUR white ground, cobalt title strip, black ink, orange for holes/cuts
+   TYPE Space Grotesk 600 + Inter
+   LAYOUT laptop: 3D left 2/3, parts+controls right; phone: title, 3D, controls, list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e9ecf5);--mut:light-dark(#566074,#9aa4ba);--cob:#1240e0;--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dbea,#26304a);--cut:#ff6a13;--panel:light-dark(#f7f8fb,#10152a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(22px,3vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--cob);color:#fff;padding-block:22px}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px);font-weight:700}
+header p{margin:8px 0 0;max-width:780px;color:#dfe6ff}
+.spec{display:flex;flex-wrap:wrap;gap:8px 26px;margin-top:14px;font-size:14px}
+.spec b{font-family:"Space Grotesk";font-size:20px;display:block;color:#fff}
+.top{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.fig{position:relative;min-height:520px;background:var(--zone);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mut)}
+.side{display:flex;flex-direction:column;gap:12px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.box h3{font-size:17px;margin-bottom:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{font:500 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:9px 12px;min-height:40px;cursor:pointer}
+button[aria-pressed=true]{background:var(--cob);color:#fff;border-color:var(--cob)}
+input[type=range]{width:100%;accent-color:var(--cob);height:32px}
+.parts{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
+.parts li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 4px;border-top:1px solid var(--line);cursor:pointer;font-size:14px}
+.parts li:first-child{border-top:0}
+.parts li.on{background:color-mix(in srgb,var(--cob) 14%,transparent)}
+.tag{font:600 12px "Space Grotesk";background:var(--cob);color:#fff;border-radius:5px;text-align:center;padding:3px 0}
+.tag.x{background:#6b7489}
+.dim{color:var(--mut);font-size:13px;white-space:nowrap}
+#info{font-size:14px;color:var(--mut);min-height:42px}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
+.lead{color:var(--mut);margin:0 0 14px;max-width:820px}
+.sheet{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#fff}
+.sheet svg{display:block;width:100%;min-width:640px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;margin-top:10px;color:var(--mut)}
+.legend i{display:inline-block;width:22px;height:0;border-top:2px solid #111;vertical-align:middle;margin-right:6px}
+.legend i.c{border-color:var(--cut)}.legend i.d{border-top:2px dashed #1240e0}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{border-top:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:13px}
+ol.steps{margin:0;padding-left:22px;display:grid;gap:10px}
+ol.steps li{padding-left:4px}
+ol.steps b{font-family:"Space Grotesk"}
+.note{border-left:4px solid var(--cut);background:var(--zone);padding:10px 14px;border-radius:0 8px 8px 0;margin:0 0 10px}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.fig{min-height:420px}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{min-height:340px}table{font-size:13px}td,th{padding:6px 4px}}
+</style>
+
+<header class="band"><div class="wrap">
+  <h1>Foamiks korpus v3: mashina tomi uchun</h1>
+  <p>5 mm foamiks (PVX ko'pik plastik) listidan pichoq bilan kesib, yelim bilan yig'iladigan quti. Ichida Raspberry Pi, web kamera, GPS modul, 4G modem va ventilyator. Barcha o'lchamlar millimetrda.</p>
+  <div class="spec"><span><b>200 × 160 × 90</b>qopqoq bilan, mm</span><span><b>15</b>foamiks detal</span><span><b>45 × 45 sm</b>kerakli list bo'lagi</span><span><b>≈ 300 g</b>quti og'irligi</span></div>
+</div></header>
+
+<section class="band"><div class="wrap top">
+  <div class="fig" id="fig"><canvas id="c3d" aria-label="Korpusning 3D modeli"></canvas><div class="hint">Aylantirish: sichqoncha yoki barmoq · yaqinlashtirish: g'ildirak</div></div>
+  <div class="side">
+    <div class="box">
+      <h3>Ko'rinish</h3>
+      <label for="ex" class="dim">Detallarni ajratish</label>
+      <input type="range" id="ex" min="0" max="100" value="0">
+      <div class="row">
+        <button id="bLid" aria-pressed="false">Qopqoqni olish</button>
+        <button id="bIn" aria-pressed="true">Ichki qurilmalar</button>
+        <button id="bSpin" aria-pressed="false">Aylanish</button>
+      </div>
+    </div>
+    <div class="box">
+      <h3>Detallar</h3>
+      <div id="info">Detalni tanlang: 3D modelda ajratib ko'rsatiladi.</div>
+      <ul class="parts" id="parts"></ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Bichish shabloni</h2>
+  <p class="lead">Barcha detallar bitta 440 × 445 mm list bo'lagida. Qora chiziq bo'yicha kesiladi, to'q sariq teshiklar o'yiladi, ko'k uzuq chiziq yelim yoki yopishtiriladigan joy. 1:1 chop etish uchun alohida SVG fayl: <b>simulyatsiya/foamiks-shablon-1x1.svg</b> (A3 ga 100% masshtabda yoki ikki A4 ga bo'lib).</p>
+  <div class="sheet" id="sheet"></div>
+  <div class="legend"><span><i></i>kesish chizig'i</span><span><i class="c"></i>teshik / o'yiq</span><span><i class="d"></i>yelim / orgsteklo joyi</span></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+  <div>
+    <h2>Materiallar</h2>
+    <div style="overflow-x:auto"><table>
+      <tr><th>Narsa</th><th>Soni</th><th>Izoh</th></tr>
+      <tr><td>Foamiks, oq, 5 mm</td><td>45×45 sm</td><td>Oq rang quyosh issig'ini qaytaradi</td></tr>
+      <tr><td>Orgsteklo (akril), shaffof, 2 mm</td><td>80×55 mm</td><td>Kamera oynasi</td></tr>
+      <tr><td>PVX yelimi (Cosmofen, "Moment PVX")</td><td>1 tuba</td><td>Foamiksni eritib yopishtiradi, mustahkam</td></tr>
+      <tr><td>Shaffof silikon germetik</td><td>1 tuba</td><td>Ichki choklar va oyna atrofi</td></tr>
+      <tr><td>Rezina zichlagich lenta, 10 mm</td><td>70 sm</td><td>Qopqoq ostiga</td></tr>
+      <tr><td>Ventilyator 40×40 mm, 5V</td><td>1</td><td>Pi ning 5V/GND piniga</td></tr>
+      <tr><td>Kabel kirgizgich PG9 (sal'nik)</td><td>1</td><td>Quvvat kabeli uchun, Ø16 teshik</td></tr>
+      <tr><td>Rezina qoplamali neodim magnit Ø43, M4</td><td>4</td><td>Tomga mahkamlash, har biri ~10 kg</td></tr>
+      <tr><td>Xavfsizlik tasmasi (strap)</td><td>1</td><td>Magnit sirpanib ketsa ushlab qoladi</td></tr>
+      <tr><td>Vintlar M3×16, M2.5 stoyka</td><td>4 + 4</td><td>Qopqoq va Raspberry Pi</td></tr>
+      <tr><td>Mayda to'r (moskit setka)</td><td>50×20 mm</td><td>Havo tirqishlari ichidan</td></tr>
+    </table></div>
+    <p class="dim" style="margin-top:10px">Asboblar: o'tkir kantselyariya pichog'i (zaxira tig'lar bilan), metall chizg'ich, burchak o'lchagich, drel va Ø3–Ø16 parmalar, Ø38 koronka yoki pichoq, issiq yelim to'pponchasi, qumqog'oz.</p>
+  </div>
+  <div>
+    <h2>Yig'ish tartibi</h2>
+    <ol class="steps">
+      <li><b>Chizish.</b> Shablonni chop etib, listga skotch bilan yopishtiring yoki o'lchamlarni qalam bilan ko'chiring.</li>
+      <li><b>Kesish.</b> Chizg'ich bo'ylab pichoqni 3–4 marta yengil torting, keyin sindiring. Bir urinishda kesmang: chet ezilib qoladi.</li>
+      <li><b>Teshiklar.</b> Old devorda 70×45 oyna, orqada Ø38 ventilyator va Ø16 kabel teshigi, taglikda magnit va Pi teshiklari, o'ng yonda havo tirqishlari.</li>
+      <li><b>Quti.</b> Taglikka avval old va orqa devorni, keyin yonlarini PVX yelimi bilan yopishtiring. Burchaklarga K ustunchalarini qo'ying. 30 daqiqa qisib turing.</li>
+      <li><b>Oyna.</b> Orgsteklo oynani old devorga ichkaridan yopishtirib, atrofini silikon bilan yoping. Tashqaridan J soyabonni 30° qiyalikda yopishtiring.</li>
+      <li><b>Ichki qism.</b> H kamera polkasini I oyoqchalarga yopishtiring, web kamerani xomut bilan polkaga mahkamlang (obyektiv oyna markazida). Raspberry Pi ni stoykalarga, ventilyatorni orqa devorga, GPS modulni qopqoqning ichki tomoniga (antenna tepaga) issiq yelim bilan qo'ying.</li>
+      <li><b>Kabel va himoya.</b> PG9 kirgizgich orqali quvvat kabelini kiriting. Havo tirqishlarini ichidan to'r bilan yoping, tashqaridan G qalqonni yopishtiring.</li>
+      <li><b>Qopqoq.</b> Devorlar ustiga zichlagich lenta yopishtiring, qopqoqni 4 ta M3 vint bilan ustunchalarga burang.</li>
+      <li><b>Tomga o'rnatish.</b> Magnitlarni taglikdagi teshiklarga M4 vint bilan, xavfsizlik tasmasini tirqishlardan o'tkazib, eshik ramkasiga yoki rel'sga bog'lang.</li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+  <div>
+    <h2>Issiqlik va suv</h2>
+    <p class="note">Toshkent yozida mashina tomi 60 °C dan qiziydi. Pi 80 °C da sekinlashadi: Pi ga radiator qo'ying, ventilyator doim ishlasin, qopqoq korpusdan 10 mm chiqib soya bersin.</p>
+    <p class="note">Foamiks suv o'tkazmaydi, lekin choklar o'tkazadi. Barcha ichki choklarni silikon bilan yuring. Kuchli yomg'irda yoki avtomoykada qurilmani olib qo'ying.</p>
+  </div>
+  <div>
+    <h2>Ichki joylashuv</h2>
+    <p class="lead" style="margin:0">Kamera oldinga, yo'l chetiga qarab turadi; uni korpus bilan birga mashinaning o'ng tomoniga burib qo'ysangiz, peshlavhalar to'g'ridan tushadi. GPS antennasi qopqoq ostida, foamiks signalni to'smaydi, shuning uchun tashqi antenna shart emas. 4G modem Pi ning USB portiga ulanadi, quvvat mashinadagi 12V→5V 3A adapterdan PG9 orqali keladi.</p>
+  </div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+// ---------- detallar (mm). x: eni, y: balandlik, z: chuqurlik (old tomon +z)
+const T = 5;
+const FOAM = [
+  {id:'A', name:'Taglik', w:180, h:140, n:1, holes:[...[[25,25],[155,25],[25,115],[155,115]].map(p=>({c:p,d:4.5})),...[[63,13.5],[121,13.5],[63,62.5],[121,62.5]].map(p=>({c:p,d:2.8}))], slots:[[75,6,30,5],[75,129,30,5]], note:'magnit Ø4.5, Pi Ø2.8, tasma tirqishi'},
+  {id:'B', name:'Qopqoq', w:200, h:160, n:1, holes:[[20,20],[180,20],[20,140],[180,140]].map(p=>({c:p,d:3.5})), glue:[[10,10,180,140]], note:'10 mm chiqib turadi'},
+  {id:'C', name:'Old devor', w:180, h:80, n:1, rects:[[55,15,70,45]], glue:[[50,12.5,80,55]], note:'kamera oynasi 70×45'},
+  {id:'D', name:'Orqa devor', w:180, h:80, n:1, holes:[{c:[35,35],d:38},{c:[19,19],d:3.2},{c:[51,19],d:3.2},{c:[19,51],d:3.2},{c:[51,51],d:3.2},{c:[145,65],d:16}], note:'ventilyator Ø38, kabel Ø16'},
+  {id:'E', name:'Chap yon', w:130, h:80, n:1},
+  {id:'F', name:"O'ng yon", w:130, h:80, n:1, slots:[[45,48,40,4],[45,56,40,4],[45,64,40,4]], note:'havo tirqishlari'},
+  {id:'G', name:'Tirqish qalqoni', w:60, h:25, n:1},
+  {id:'H', name:'Kamera polkasi', w:70, h:60, n:1, slots:[[12,26,4,10],[54,26,4,10]], note:'xomut tirqishi'},
+  {id:'I', name:'Polka oyog\'i', w:60, h:22, n:2},
+  {id:'J', name:'Kamera soyaboni', w:90, h:30, n:1},
+  {id:'K', name:'Burchak ustuni', w:10, h:80, n:4, note:'qopqoq vinti uchun'},
+];
+const LAYOUT = {A:[[220,10]],B:[[10,10]],C:[[10,180]],D:[[200,180]],E:[[10,270]],F:[[150,270]],H:[[290,270]],I:[[370,270],[370,300]],J:[[290,345]],G:[[10,360]],K:[[150,355],[170,355],[190,355],[210,355]]};
+const SW=440, SH=445;
+
+// ---------- bichish shabloni (SVG, mm)
+function sheetSVG(print){
+  const k='#111', c='#ff6a13', g='#1240e0';
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 ${SW+10} ${SH+10}" ${print?`width="${SW+10}mm" height="${SH+10}mm"`:''} font-family="Inter,Arial,sans-serif">`;
+  s+=`<rect x="0" y="0" width="${SW}" height="${SH}" fill="#fafbff" stroke="#c7cde0" stroke-width=".6" stroke-dasharray="4 3"/>`;
+  for(const p of FOAM){(LAYOUT[p.id]||[]).forEach((o,i)=>{
+    const [x,y]=o;
+    s+=`<g transform="translate(${x} ${y})" data-part="${p.id}"><rect width="${p.w}" height="${p.h}" fill="#fff" stroke="${k}" stroke-width=".8"/>`;
+    (p.glue||[]).forEach(r=>s+=`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="none" stroke="${g}" stroke-width=".6" stroke-dasharray="3 2"/>`);
+    (p.rects||[]).forEach(r=>s+=`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="#fff1e8" stroke="${c}" stroke-width=".8"/>`);
+    (p.holes||[]).forEach(h=>s+=`<circle cx="${h.c[0]}" cy="${h.c[1]}" r="${h.d/2}" fill="#fff1e8" stroke="${c}" stroke-width=".7"/>`);
+    (p.slots||[]).forEach(r=>s+=`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="1" fill="#fff1e8" stroke="${c}" stroke-width=".7"/>`);
+    const small=p.w<40;
+    if(small){s+=`<text x="${p.w/2}" y="${p.h/2}" font-size="7" font-weight="700" text-anchor="middle" fill="${k}">${p.id}</text>`}
+    else{
+      const tag=`${p.id}${p.n>1?'·'+(i+1):''}`;
+      if(p.h<35){s+=`<text x="${p.w/2}" y="${p.h/2+2.5}" font-size="7" text-anchor="middle" fill="${k}"><tspan font-weight="700" fill="${g}">${tag}</tspan> ${p.name}</text>`}
+      else{
+        s+=`<text x="6" y="11" font-size="9" font-weight="700" fill="${g}">${tag}</text>`;
+        const tx=p.id==='C'?28:p.w/2, ty=p.id==='C'?73:p.id==='H'?52:p.h/2+3;
+        s+=`<text x="${tx}" y="${ty}" font-size="${p.w<80?6:8}" text-anchor="middle" fill="${k}">${p.name}</text>`;
+      }
+      s+=`<text x="${p.w/2}" y="-2" font-size="6" text-anchor="middle" fill="#555">${p.w}</text>`;
+      s+=`<text x="${p.w+2}" y="${p.h/2}" font-size="6" fill="#555" transform="rotate(90 ${p.w+2} ${p.h/2})" text-anchor="middle">${p.h}</text>`;
+    }
+    s+=`</g>`;
+  })}
+  s+=`<g transform="translate(232 385)"><rect width="80" height="55" fill="none" stroke="${g}" stroke-width=".6" stroke-dasharray="3 2"/><text x="40" y="26" font-size="7" text-anchor="middle" fill="${g}">Orgsteklo 2 mm</text><text x="40" y="36" font-size="6" text-anchor="middle" fill="${g}">80 × 55 (alohida)</text></g>`;
+  s+=`<g transform="translate(328 392)" font-size="6" fill="#333"><text y="8" font-weight="700">Foamiks 5 mm · o'lcham mm</text><text y="18">1:1 (100%) chop eting va</text><text y="26">nazorat chizig'ini o'lchang:</text><line x1="0" y1="34" x2="80" y2="34" stroke="#111" stroke-width=".8"/><line x1="0" y1="31" x2="0" y2="37" stroke="#111"/><line x1="80" y1="31" x2="80" y2="37" stroke="#111"/><text x="40" y="44" text-anchor="middle">80 mm</text></g>`;
+  return s+`</svg>`;
+}
+document.getElementById('sheet').innerHTML = sheetSVG(false);
+window.__sheetSVG = () => sheetSVG(true);
+
+// ---------- detallar ro'yxati
+const LIST = [...FOAM.map(p=>({id:p.id,name:p.name+(p.n>1?` ×${p.n}`:''),dim:`${p.w}×${p.h}`,note:p.note||'',foam:true})),
+  {id:'pi',name:'Raspberry Pi 4/5',dim:'95×65',note:'radiator bilan, M2.5 stoykalarda'},
+  {id:'cam',name:'USB web kamera',dim:'72×31',note:'obyektiv oyna markazida'},
+  {id:'gps',name:'GPS modul (NEO-6M)',dim:'35×25',note:'qopqoq ostida, antenna tepaga'},
+  {id:'fan',name:'Ventilyator 40 mm',dim:'40×40',note:'havoni tashqariga chiqaradi'},
+  {id:'mod',name:'4G USB modem',dim:'90×30',note:'Pi ning USB portida'},
+  {id:'glass',name:'Orgsteklo oyna',dim:'80×55',note:'ichkaridan yopishtiriladi'},
+  {id:'mag',name:'Neodim magnit ×4',dim:'Ø43',note:'taglik ostida, M4 vint'},
+  {id:'gland',name:'PG9 kabel kirgizgich',dim:'Ø16',note:'quvvat kabeli'}];
+const ul=document.getElementById('parts');
+ul.innerHTML=LIST.map(p=>`<li data-id="${p.id}"><span class="tag ${p.foam?'':'x'}">${p.foam?p.id:'•'}</span><span>${p.name}</span><span class="dim">${p.dim}</span></li>`).join('');
+
+// ---------- 3D
+const fig=document.getElementById('fig'), cv=document.getElementById('c3d');
+if(typeof THREE==='undefined'){fig.insertAdjacentHTML('beforeend','<p style="padding:20px">3D kutubxona yuklanmadi. Bichish shabloni pastda.</p>');}
+else{
+  const css=getComputedStyle(document.body);
+  const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.shadowMap.enabled=true;
+  const scene=new THREE.Scene();
+  const cam=new THREE.PerspectiveCamera(35,1,1,5000); cam.position.set(320,260,380);
+  const ctl=new THREE.OrbitControls(cam,cv); ctl.target.set(0,45,0); ctl.enableDamping=true; ctl.minDistance=180; ctl.maxDistance=1100;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8090b0,.85));
+  const sun=new THREE.DirectionalLight(0xffffff,.75); sun.position.set(200,400,250); sun.castShadow=true;
+  sun.shadow.mapSize.set(1024,1024); Object.assign(sun.shadow.camera,{left:-300,right:300,top:300,bottom:-300}); scene.add(sun);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),new THREE.ShadowMaterial({opacity:.18}));
+  ground.rotation.x=-Math.PI/2; ground.position.y=-9; ground.receiveShadow=true; scene.add(ground);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(520,6,420),new THREE.MeshStandardMaterial({color:0x3b4356,metalness:.6,roughness:.35}));
+  roof.position.y=-12; roof.receiveShadow=true; scene.add(roof);
+
+  const M=(color,o)=>new THREE.MeshStandardMaterial(Object.assign({color,roughness:.75,metalness:.02},o||{}));
+  const foamM=M(0xf4f5f7), edgeM=new THREE.LineBasicMaterial({color:0x9aa3b5});
+  const groups={}, explode=[];
+  function part(id,obj,pos,off){obj.position.set(...pos);obj.userData.id=id;scene.add(obj);
+    (groups[id]=groups[id]||[]).push(obj);explode.push({obj,base:obj.position.clone(),off:new THREE.Vector3(...off)});return obj}
+  function slab(w,h,d,mat){const g=new THREE.Group();const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat||foamM);m.castShadow=m.receiveShadow=true;g.add(m);
+    if(!mat||mat===foamM)g.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),edgeM));return g}
+  const dark=M(0x1b1f2a), hole=M(0x2a3142);
+
+  // taglik va qopqoq
+  part('A',slab(180,T,140),[0,T/2,0],[0,-60,0]);
+  const lid=slab(200,T,160); part('B',lid,[0,85+T/2,0],[0,140,0]);
+  // old devor: oyna atrofidagi 4 bo'lak
+  const front=new THREE.Group();
+  [[55,80,-62.5,0],[55,80,62.5,0],[70,15,0,32.5],[70,20,0,-30]].forEach(([w,h,x,y])=>{const s=slab(w,h,T);s.position.set(x,y,0);front.add(s)});
+  part('C',front,[0,45,67.5],[0,0,90]);
+  // orqa devor + ventilyator teshigi va kabel kirgizgich
+  const back=slab(180,80,T); const fh=new THREE.Mesh(new THREE.CircleGeometry(19,32),hole); fh.position.set(55,5,-T/2-.3); fh.rotation.y=Math.PI; back.add(fh);
+  part('D',back,[0,45,-67.5],[0,0,-90]);
+  part('E',slab(T,80,130),[-87.5,45,0],[-90,0,0]);
+  const right=slab(T,80,130); [-8,0,8].forEach(dy=>{const sl=new THREE.Mesh(new THREE.BoxGeometry(1,4,40),hole);sl.position.set(T/2+.3,-dy-12,0);right.add(sl)}); part('F',right,[87.5,45,0],[90,0,0]);
+  const hood=slab(60,T,25); hood.rotation.z=-.5; part('G',hood,[96,50,0],[140,0,0]);
+  part('H',slab(70,T,60),[0,29.5,35],[0,30,40]);
+  part('I',slab(T,22,60),[-30,16,35],[-25,20,40]); part('I',slab(T,22,60),[30,16,35],[25,20,40]);
+  const visor=slab(90,T,30); visor.rotation.x=.5; part('J',visor,[0,76,82],[0,50,120]);
+  [[-80,-60],[80,-60],[-80,60],[80,60]].forEach(([x,z])=>part('K',slab(10,80,10),[x,45,z],[x*.6,25,z*.6]));
+  // orgsteklo
+  part('glass',new THREE.Mesh(new THREE.BoxGeometry(80,55,2),new THREE.MeshPhysicalMaterial({color:0xbfe3ff,transmission:.6,transparent:true,opacity:.35,roughness:.05})),[0,47.5,64],[0,0,60]);
+  // ichki qurilmalar
+  const inner=[];
+  const camG=new THREE.Group(); const body=new THREE.Mesh(new THREE.BoxGeometry(72,31,30),dark); body.castShadow=true; camG.add(body);
+  const lens=new THREE.Mesh(new THREE.CylinderGeometry(9,9,6,32),M(0x0e1118,{metalness:.5,roughness:.2})); lens.rotation.x=Math.PI/2; lens.position.z=17; camG.add(lens);
+  const glassL=new THREE.Mesh(new THREE.CircleGeometry(6,32),M(0x2b5bff,{metalness:.8,roughness:.1})); glassL.position.z=20.1; camG.add(glassL);
+  inner.push(part('cam',camG,[0,47.5,46],[0,40,30]));
+  const pi=new THREE.Group(); const pcb=new THREE.Mesh(new THREE.BoxGeometry(85,1.6,56),M(0x1f8a4c)); pi.add(pcb);
+  const sink=new THREE.Mesh(new THREE.BoxGeometry(30,10,30),M(0x9aa3b5,{metalness:.7,roughness:.3})); sink.position.set(-5,6,0); pi.add(sink);
+  [-12,8].forEach(z=>{const u=new THREE.Mesh(new THREE.BoxGeometry(15,14,17),M(0xc0c6d2,{metalness:.6}));u.position.set(42,7,z);pi.add(u)});
+  inner.push(part('pi',pi,[2,17,-32],[0,70,-20]));
+  const gps=new THREE.Group(); gps.add(new THREE.Mesh(new THREE.BoxGeometry(35,1.6,25),M(0x2058c8)));
+  const ant=new THREE.Mesh(new THREE.BoxGeometry(25,4,25),M(0xc9a54b)); ant.position.y=2.8; gps.add(ant);
+  inner.push(part('gps',gps,[50,80,-40],[0,120,0]));
+  const fan=new THREE.Group(); const fb=new THREE.Mesh(new THREE.BoxGeometry(40,40,10),dark); fan.add(fb);
+  for(let i=0;i<7;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(16,3,1),M(0x3a4152));b.rotation.z=i*Math.PI*2/7;b.position.set(Math.cos(i*.9)*7,Math.sin(i*.9)*7,-5.5);fan.add(b)}
+  inner.push(part('fan',fan,[55,50,-60],[0,0,-60]));
+  inner.push(part('mod',new THREE.Mesh(new THREE.BoxGeometry(30,10,90),M(0xffffff,{roughness:.4})),[62,20,10],[50,40,0]));
+  const gl=new THREE.Mesh(new THREE.CylinderGeometry(9,9,14,6),M(0x30343d)); gl.rotation.x=Math.PI/2; part('gland',gl,[-55,20,-76],[0,0,-120]);
+  [[-65,-45],[65,-45],[-65,45],[65,45]].forEach(([x,z])=>part('mag',new THREE.Mesh(new THREE.CylinderGeometry(21.5,21.5,8,32),M(0x111318,{roughness:.9})),[x,-4,z],[0,-50,0]));
+  scene.traverse(o=>{if(o.isMesh)o.castShadow=true});
+
+  // boshqaruv
+  let ex=0, spin=false, lidOff=false, showIn=true, sel=null;
+  const exEl=document.getElementById('ex');
+  function apply(){for(const e of explode){e.obj.position.copy(e.base).addScaledVector(e.off,ex)}
+    groups.B.forEach(o=>o.visible=!lidOff); inner.forEach(o=>o.visible=showIn); }
+  exEl.oninput=()=>{ex=exEl.value/100;apply()};
+  const tog=(id,fn)=>{const b=document.getElementById(id);b.onclick=()=>{const v=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',v);fn(v);apply()}};
+  tog('bLid',v=>lidOff=v); tog('bIn',v=>showIn=v); tog('bSpin',v=>spin=v);
+  const info=document.getElementById('info');
+  function select(id){sel=id;[...ul.children].forEach(li=>li.classList.toggle('on',li.dataset.id===id));
+    const p=LIST.find(x=>x.id===id); info.textContent=p?`${p.name} · ${p.dim} mm${p.note?' · '+p.note:''}`:'';
+    scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive){let g=o;while(g&&!g.userData.id)g=g.parent;o.material=o.material.clone();o.material.emissive.setHex(g&&g.userData.id===id?0x1240e0:0x000000);o.material.emissiveIntensity=.55}});
+    document.querySelectorAll('#sheet [data-part]').forEach(g=>g.querySelector('rect').setAttribute('fill',g.dataset.part===id?'#dbe4ff':'#fff'))}
+  ul.onclick=e=>{const li=e.target.closest('li');if(li)select(li.dataset.id)};
+  const ray=new THREE.Raycaster(), mv=new THREE.Vector2(); let down=null;
+  cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+  cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const r=cv.getBoundingClientRect();
+    mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);
+    const hit=ray.intersectObjects(scene.children,true).find(h=>{let g=h.object;while(g&&!g.userData.id)g=g.parent;return g&&g.visible});
+    if(hit){let g=hit.object;while(!g.userData.id)g=g.parent;select(g.userData.id)}});
+  const resize=new ResizeObserver(()=>{const w=fig.clientWidth,h=fig.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;
+    cam.position.setLength(w<520?560:440);cam.updateProjectionMatrix()});
+  resize.observe(fig);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // boshida biroz ochilgan holatda ko'rsatamiz
+  ex=.35; exEl.value=35; apply();
+  (function loop(){requestAnimationFrame(loop);if(spin&&!reduce)scene.rotation.y+=.004;ctl.update();renderer.render(scene,cam)})();
+}
+}
+</script>

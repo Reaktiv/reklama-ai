@@ -1,0 +1,557 @@
+<title>Reklama nazorati qurilmasi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: technical demo for a hackathon jury
+   IDEA a metro-style control room: one device, one route, stations of the data pipeline
+   PICTURE the live 3D scene (device assembly, then the street drive) fills the left area
+   COLOUR white ground, black ink, metro red (illegal), green (legal), blue (data), amber (pending)
+   TYPE Figtree 800 + Figtree
+   LAYOUT laptop: header row, 3D view left + 380px side panel; phone: header, view 60svh, panel below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f5);--mute:light-dark(#5b636e,#9aa4b1);--line:light-dark(#e3e6ea,#262c35);--panel:light-dark(#f6f7f9,#151a21);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--view:light-dark(#eef2f6,#121821)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;margin:0}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:14px max(2vw,16px,env(safe-area-inset-right,0px)) 12px max(2vw,16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+h1{font-size:clamp(22px,2.4vw,30px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+.sub{color:var(--mute);margin:2px 0 0;font-size:14px}
+.tabs{display:flex;gap:4px;margin-left:auto;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px}
+.tabs button{border:0;background:none;color:var(--ink);font:600 15px Figtree,sans-serif;padding:10px 18px;border-radius:999px;cursor:pointer;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px}
+#view{position:relative;background:var(--view);overflow:hidden;min-height:420px}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lb{position:absolute;transform:translate(-50%,-100%);background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);border-radius:6px;padding:2px 8px;font-size:13px;font-weight:600;white-space:nowrap;pointer-events:auto;cursor:pointer}
+.lb.sel{background:var(--ink);color:var(--bg)}
+.lb::after{content:"";position:absolute;left:50%;top:100%;width:1.5px;height:10px;background:var(--ink)}
+#pip{position:absolute;left:12px;bottom:12px;border-radius:8px;outline:2px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.25);pointer-events:none}
+.hint{position:absolute;right:12px;top:12px;background:color-mix(in srgb,var(--bg) 88%,transparent);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--mute)}
+aside{border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:16px}
+aside h2{font-size:17px;margin:18px 0 8px;font-weight:800;letter-spacing:-.01em}
+aside h2:first-child{margin-top:0}
+.parts{display:grid;gap:4px}
+.parts button{display:flex;align-items:center;gap:10px;text-align:left;width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px Figtree,sans-serif;padding:9px 10px;border-radius:8px;cursor:pointer;min-height:44px}
+.parts button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--blue)}
+.sw{width:14px;height:14px;border-radius:3px;flex:none}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px}
+.card h3{margin:0 0 4px;font-size:16px}
+.card p{margin:4px 0;font-size:14px}
+.card b{font-weight:600}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
+input[type=range]{flex:1;accent-color:var(--blue);min-height:32px}
+label.ck{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.st{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.st span{display:block;color:var(--mute);font-size:13px}
+.st b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st.r b{color:var(--red)}.st.g b{color:var(--green)}
+.pipe{display:flex;gap:0;align-items:stretch}
+.pipe div{flex:1;text-align:center;font-size:13px;line-height:1.2;padding:28px 2px 0;position:relative;color:var(--mute)}
+.pipe div::before{content:"";position:absolute;left:0;right:0;top:11px;height:5px;background:var(--line)}
+.pipe div::after{content:"";position:absolute;left:50%;top:5px;width:17px;height:17px;margin-left:-8.5px;border-radius:50%;background:var(--bg);border:4px solid var(--line);transition:all .15s}
+.pipe div.on{color:var(--ink);font-weight:600}
+.pipe div.on::after{border-color:var(--blue);background:var(--blue);transform:scale(1.15)}
+.ctl{display:flex;gap:6px;flex-wrap:wrap}
+.ctl button,.ctl select{font:600 14px Figtree,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer}
+.ctl button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctl button[aria-pressed=true]{border-color:var(--blue);color:var(--blue)}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.log li{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--amber);border-radius:6px;padding:7px 10px;font-size:13.5px}
+.log li.illegal{border-left-color:var(--red)}.log li.legal{border-left-color:var(--green)}.log li.skip{border-left-color:#8a939e}
+.log .t{display:flex;justify-content:space-between;gap:8px;font-weight:600;font-size:14px}
+.log .m{color:var(--mute);font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);font-size:14px}
+.note{color:var(--mute);font-size:13px;margin:6px 0 0}
+@media(max-width:860px){.app{grid-template-columns:1fr}#view{height:60svh;min-height:360px}aside{border-left:0;border-top:1px solid var(--line)}.tabs{margin-left:0}}
+@media(min-width:861px){html,body{height:100%}body{display:grid;grid-template-rows:auto 1fr}.app{min-height:0}}
+</style>
+
+<header>
+  <div>
+    <h1>Reklama nazorati qurilmasi</h1>
+    <p class="sub">Mashinaga o'rnatiladigan Raspberry Pi qurilmasi va u ko'chada qanday ishlashi</p>
+  </div>
+  <div class="tabs" role="tablist">
+    <button id="tDev" role="tab" aria-selected="true">3D qurilma</button>
+    <button id="tSim" role="tab" aria-selected="false">Simulyatsiya</button>
+  </div>
+</header>
+
+<div class="app">
+  <div id="view">
+    <canvas id="c"></canvas>
+    <div id="labels"></div>
+    <canvas id="pip" hidden></canvas>
+    <div class="hint" id="hint">Aylantirish: sichqoncha yoki barmoq · Qismni bosing</div>
+  </div>
+  <aside>
+    <section id="pDev">
+      <h2>Qismlar</h2>
+      <div class="parts" id="partList"></div>
+      <div class="card" id="partCard"></div>
+      <h2>Ko'rinish</h2>
+      <div class="row"><span style="font-size:14px">Yig'ilgan</span><input type="range" id="explode" min="0" max="1" step="0.01" value="0" aria-label="Qismlarga ajratish"><span style="font-size:14px">Ajratilgan</span></div>
+      <div class="row">
+        <label class="ck"><input type="checkbox" id="ckLabels" checked> Yozuvlar</label>
+        <label class="ck"><input type="checkbox" id="ckFlow" checked> Ma'lumot oqimi</label>
+      </div>
+      <h2>Ulanish sxemasi</h2>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Qurilma</th><th>Raspberry Pi</th></tr></thead>
+        <tbody>
+          <tr><td><span class="dot" style="background:#e6261f"></span>GPS VCC</td><td>Pin 1 (3.3V)</td></tr>
+          <tr><td><span class="dot" style="background:#111"></span>GPS GND</td><td>Pin 6 (GND)</td></tr>
+          <tr><td><span class="dot" style="background:#ffb400"></span>GPS TX</td><td>Pin 10 (GPIO15, RXD)</td></tr>
+          <tr><td><span class="dot" style="background:#00a05a"></span>GPS RX</td><td>Pin 8 (GPIO14, TXD)</td></tr>
+          <tr><td>Fan + / −</td><td>Pin 4 (5V) / Pin 14 (GND)</td></tr>
+          <tr><td>USB kamera</td><td>USB 3.0 port (ko'k)</td></tr>
+          <tr><td>Avto adapter 5V 3A</td><td>USB-C quvvat porti</td></tr>
+          <tr><td>Telefon / 4G modem</td><td>Wi-Fi hotspot</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">TX va RX kesishib ulanadi. Pinlar hardware/raspberry/README.md bilan bir xil.</p>
+    </section>
+
+    <section id="pSim" hidden>
+      <h2>Boshqaruv</h2>
+      <div class="ctl">
+        <button class="pri" id="bPlay">Pauza</button>
+        <select id="speed" aria-label="Tezlik"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select>
+        <button id="bReset">Qaytadan</button>
+      </div>
+      <div class="ctl" style="margin-top:6px">
+        <button data-v="chase" aria-pressed="true">Orqadan</button>
+        <button data-v="side" aria-pressed="false">Yondan</button>
+        <button data-v="top" aria-pressed="false">Tepadan</button>
+      </div>
+      <h2>Natijalar</h2>
+      <div class="stats">
+        <div class="st"><span>Masofa</span><b id="sDist">0 m</b></div>
+        <div class="st"><span>Tezlik</span><b id="sSpd">0</b></div>
+        <div class="st"><span>Kadrlar</span><b id="sFr">0</b></div>
+        <div class="st"><span>Reklama topildi</span><b id="sAd">0</b></div>
+        <div class="st r"><span>Noqonuniy</span><b id="sIl">0</b></div>
+        <div class="st g"><span>Qonuniy</span><b id="sLe">0</b></div>
+      </div>
+      <h2>Ma'lumot yo'li</h2>
+      <div class="pipe" id="pipe">
+        <div>Kadr + GPS</div><div>4G orqali</div><div>AI (YOLO)</div><div>Qoidalar</div><div>Xarita</div>
+      </div>
+      <p class="note">Har 15 metrda kadr olinadi (client.py --min-move 15). Server: ruxsatnoma radiusi 40 m, taqiqlangan hududlar, QR tekshiruvi.</p>
+      <h2>Server jurnali</h2>
+      <ul class="log" id="log"><li class="empty" style="border:0;background:none;padding:0">Mashina yurganda natijalar shu yerda chiqadi.</li></ul>
+      <p class="note">Ko'cha, reklamalar va ruxsatnomalar namuna uchun to'qib chiqarilgan.</p>
+    </section>
+  </aside>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const view=$('#view'),canvas=$('#c'),pipC=$('#pip'),labelsEl=$('#labels');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+function mat(color,o){return new THREE.MeshStandardMaterial(Object.assign({color,roughness:.6,metalness:.1},o||{}))}
+function box(w,h,d,color,o){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),color&&color.isMaterial?color:mat(color,o));m.castShadow=true;m.receiveShadow=true;return m}
+function cyl(rt,rb,h,color,seg,o){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||24),mat(color,o));m.castShadow=true;m.receiveShadow=true;return m}
+function at(m,x,y,z){m.position.set(x,y,z);return m}
+function rod(a,b,r,color){const d=b.clone().sub(a);const m=cyl(r,r,d.length(),color,12,{metalness:.5,roughness:.4});m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V3(0,1,0),d.normalize());return m}
+function tex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
+
+/* =========================== DEVICE SCENE (1 unit = 1 cm) =========================== */
+const dS=new THREE.Scene();
+dS.add(new THREE.HemisphereLight(0xffffff,0x556677,.8));
+const dL=new THREE.DirectionalLight(0xffffff,.85);dL.position.set(-25,60,35);dL.castShadow=true;dL.shadow.mapSize.set(2048,2048);
+Object.assign(dL.shadow.camera,{left:-50,right:50,top:50,bottom:-50,near:1,far:200});dL.shadow.bias=-.0005;dS.add(dL);
+const dCam=new THREE.PerspectiveCamera(40,1,.5,800);dCam.position.set(-66,46,66);
+const orbit=new THREE.OrbitControls(dCam,canvas);orbit.target.set(-12,5,0);orbit.enableDamping=true;orbit.maxDistance=180;orbit.minDistance=18;orbit.maxPolarAngle=1.5;
+
+// dashboard + windshield (context)
+const dash=at(box(84,3,44,0x2b2f36,{roughness:.95}),-8,-1.5,0);dS.add(dash);
+const dashLip=at(box(84,4,3,0x24272d,{roughness:.95}),-8,-1,22.5);dS.add(dashLip);
+const GL=Math.hypot(20,26),gDir=V3(-20,26,0).normalize(),gN=V3(-26,-20,0).normalize();
+const gP=t=>V3(16-20*t,26*t,0);
+const glass=new THREE.Mesh(new THREE.BoxGeometry(.3,GL,50),new THREE.MeshStandardMaterial({color:0xa8d8ff,transparent:true,opacity:.16,depthWrite:false,roughness:.05}));
+glass.position.copy(gP(.5));glass.rotation.z=Math.atan2(20,26);dS.add(glass);
+for(const z of[-25,25]){const p=rod(gP(0).setZ(z),gP(1).setZ(z),.9,0x1d2025);dS.add(p)}
+dS.add(rod(gP(1).setZ(-25),gP(1).setZ(25),.9,0x1d2025));
+
+const parts={};const explodeList=[];const anchors={};
+function part(key,group,info){parts[key]={group,info};group.userData.part=key;dS.add(group);return group}
+function anchor(name,parent,x,y,z){const o=new THREE.Object3D();o.position.set(x,y,z);parent.add(o);anchors[name]=o;return o}
+
+// ---- Raspberry Pi in case
+const pi=new THREE.Group();pi.position.set(-18,0,4);
+const tray=at(box(10.2,1.2,7.2,0x1c1f24,{roughness:.8}),0,.6,0);pi.add(tray);
+const board=new THREE.Group();board.position.y=1.2;pi.add(board);
+board.add(at(box(8.5,.16,5.6,0x1f7a3a,{roughness:.7}),0,.08,0));
+board.add(at(box(1.5,.25,1.5,0xb9bdc3,{metalness:.8,roughness:.3}),-.7,.29,.1));
+board.add(at(box(1.0,.2,1.4,0x16181b),1.0,.26,.1));
+board.add(at(box(2.1,1.35,1.6,0xc3c7cc,{metalness:.8,roughness:.35}),3.45,.84,-1.9));
+board.add(at(box(1.75,1.5,1.35,0xc3c7cc,{metalness:.8,roughness:.35}),3.6,.91,-.2));
+const usb3=at(box(1.75,1.5,1.35,0xc3c7cc,{metalness:.8,roughness:.35}),3.6,.91,1.6);board.add(usb3);
+board.add(at(box(.1,1.0,.9,0x1b56d6),4.48,.91,1.6));
+board.add(at(box(.9,.35,.75,0xc3c7cc,{metalness:.8}),-3.0,.33,2.55));
+for(const x of[-1.7,-.5])board.add(at(box(.75,.3,.6,0xc3c7cc,{metalness:.8}),x,.31,2.6));
+board.add(at(box(1.2,.15,1.1,0x777c84,{metalness:.6}),-4.1,-.05,0));
+board.add(at(box(5.1,.25,.55,0x111111),-1.05,.29,-2.46));
+const pinGeo=new THREE.BoxGeometry(.07,.62,.07);const pinMat=mat(0xd4a93a,{metalness:.9,roughness:.25});
+const pins=new THREE.InstancedMesh(pinGeo,pinMat,40);const dm=new THREE.Object3D();
+const pinLocal=n=>{const c=Math.floor((n-1)/2),r=(n-1)%2;return V3(-3.47+c*.254,.6,-2.58+r*.254)};
+for(let n=1;n<=40;n++){const p=pinLocal(n);dm.position.set(p.x,.45,p.z);dm.updateMatrix();pins.setMatrixAt(n-1,dm.matrix)}board.add(pins);
+for(const n of[1,4,6,8,10,14]){const p=pinLocal(n);anchor('pin'+n,board,p.x,.75,p.z)}
+anchor('usb3',board,4.6,.91,1.6);anchor('usbc',board,-3.0,.33,3.0);
+const lid=new THREE.Group();pi.add(lid);
+const shellMat=new THREE.MeshStandardMaterial({color:0xdfe8f0,transparent:true,opacity:.2,depthWrite:false,roughness:.1});
+const shell=new THREE.Mesh(new THREE.BoxGeometry(10.2,3,7.2),shellMat);shell.position.y=2.7;lid.add(shell);
+const edges=new THREE.LineSegments(new THREE.EdgesGeometry(shell.geometry),new THREE.LineBasicMaterial({color:0x8a96a3}));edges.position.copy(shell.position);lid.add(edges);
+const fan=new THREE.Group();fan.position.set(-.7,4.5,.1);lid.add(fan);
+fan.add(at(box(3.4,.7,3.4,0x15171a),0,0,0));
+const blades=new THREE.Group();blades.position.y=.42;fan.add(blades);
+blades.add(cyl(.5,.5,.2,0x2a2d31));
+for(let i=0;i<7;i++){const b=box(1.35,.06,.45,0x30343a);b.position.set(Math.cos(i*.9)*.85,0,Math.sin(i*.9)*.85);b.rotation.y=-i*.9;b.rotation.x=.35;blades.add(b)}
+anchor('fan',fan,-1.7,0,0);
+anchor('L_pi',pi,0,7,0);anchor('Lpicase',pi,0,7,0);
+part('pi',pi,{name:'Raspberry Pi 4',color:'#1f7a3a',what:'Asosiy kompyuter, 2–4 GB RAM, microSD kartada Raspberry Pi OS.',job:'client.py ishlaydi: kameradan kadr oladi, GPS koordinatasini qo’shadi va har 15 m da serverga yuboradi. Internet uzilsa kadrlar diskdagi navbatda kutadi.',link:'USB kamera, GPS (UART), fan (5V) va quvvat shu yerga ulanadi.'});
+explodeList.push({obj:board,base:board.position.clone(),off:V3(0,5,0)},{obj:lid,base:lid.position.clone(),off:V3(0,12,0)});
+
+// ---- USB web camera on windshield suction mount
+const cam=new THREE.Group();dS.add(cam);
+const cupP=gP(.72).add(gN.clone().multiplyScalar(.35));
+const cup=cyl(2.3,2.6,.6,0x2c3036,32,{roughness:.4,transparent:true,opacity:.85});cup.position.copy(cupP);cup.quaternion.setFromUnitVectors(V3(0,1,0),gN);cam.add(cup);
+const knob=cyl(.8,.8,1.4,0x1a1c20);knob.position.copy(cupP.clone().add(gN.clone().multiplyScalar(1)));knob.quaternion.copy(cup.quaternion);cam.add(knob);
+const body=V3(-3.2,14.6,0);
+cam.add(rod(cupP.clone().add(gN.clone().multiplyScalar(1.5)),body.clone().add(V3(0,1.6,0)),.45,0x3a3f46));
+const camBody=new THREE.Group();camBody.position.copy(body);cam.add(camBody);
+camBody.add(at(box(3,2.8,9,0x17191c,{roughness:.45}),0,0,0));
+camBody.add(at(box(2.6,.4,8.6,0x2b2f35),0,1.5,0));
+const lens=cyl(1.25,1.25,.9,0x0b0c0e,32,{metalness:.6,roughness:.2});lens.rotation.z=Math.PI/2;lens.position.set(1.8,0,0);camBody.add(lens);
+const lensG=cyl(.85,.85,.1,0x1d3a7a,32,{metalness:.9,roughness:.05});lensG.rotation.z=Math.PI/2;lensG.position.set(2.27,0,0);camBody.add(lensG);
+camBody.add(at(box(.1,.3,.3,0x2bff7a,{emissive:0x2bff7a,emissiveIntensity:.8}),1.52,.7,3.2));
+anchor('camUsb',camBody,-1.5,-1.3,4.2);anchor('L_cam',camBody,0,4.5,0);
+part('cam',cam,{name:'USB web kamera',color:'#17191c',what:'1080p USB kamera, keng burchak (60–90°).',job:'Old oynaga so’rg’ich bilan yopishtiriladi va yo’lga qaraydi. Ko’cha bo’yidagi reklamalarni suratga oladi.',link:'Ko’k USB 3.0 portga ulanadi.'});
+explodeList.push({obj:camBody,base:camBody.position.clone(),off:V3(-6,-3,0)});
+
+// ---- GPS NEO-6M
+const gps=new THREE.Group();gps.position.set(6,0,-13);
+gps.add(at(box(3.6,.16,2.6,0x1f4fb5),0,.5,0));
+for(const [x,z] of[[-1.5,-1],[1.5,-1],[-1.5,1],[1.5,1]])gps.add(at(cyl(.15,.15,.5,0x999999,8),x,.2,z));
+gps.add(at(box(2.5,.45,2.5,0xd8c9a3,{roughness:.5}),.35,.8,0));
+gps.add(at(box(1,.06,1,0xc9ccd1,{metalness:.9,roughness:.2}),.35,1.05,0));
+const coin=cyl(.45,.45,.25,0xb0b4ba,20,{metalness:.8});coin.position.set(-1.1,.7,.85);gps.add(coin);
+for(let i=0;i<4;i++){gps.add(at(box(.08,.6,.08,0xd4a93a,{metalness:.9}),-1.65,.75,-.6+i*.4));anchor('g'+i,gps,-1.65,1.05,-.6+i*.4)}
+anchor('L_gps',gps,0,4,0);
+part('gps',gps,{name:'GPS moduli NEO-6M',color:'#1f4fb5',what:'u-blox NEO-6M, keramik antenna, 9600 baud NMEA.',job:'Har bir kadrga kenglik va uzunlik beradi. Server shu koordinata bo’yicha 40 m ichidagi ruxsatnomani qidiradi.',link:'UART: TX → Pin 10, RX → Pin 8. Antenna osmonga qarab, old oyna tagida turadi.'});
+explodeList.push({obj:gps,base:gps.position.clone(),off:V3(0,8,-4)});
+
+// ---- Car power adapter
+const pw=new THREE.Group();pw.position.set(-40,1.4,-10);
+const ad1=cyl(1.2,1.2,4.5,0x202327,24);ad1.rotation.z=Math.PI/2;pw.add(ad1);
+const ad2=cyl(1.5,1.5,1.2,0x2b2f35,24);ad2.rotation.z=Math.PI/2;ad2.position.x=2.6;pw.add(ad2);
+const ring=cyl(1.55,1.55,.15,0x3aa0ff,24,{emissive:0x3aa0ff,emissiveIntensity:.9});ring.rotation.z=Math.PI/2;ring.position.x=3.25;pw.add(ring);
+anchor('pwOut',pw,3.4,0,0);anchor('L_power',pw,0,4,0);
+part('power',pw,{name:'Avto adapter 12V → 5V 3A',color:'#3aa0ff',what:'Prikurivatelga ulanadigan USB-C quvvat adapteri.',job:'Pi va kamerani doimiy 5V 3A bilan ta’minlaydi. Kuchsiz adapterda Pi “under-voltage” beradi.',link:'USB-C kabel orqali Pi quvvat portiga.'});
+explodeList.push({obj:pw,base:pw.position.clone(),off:V3(-6,6,0)});
+
+// ---- Phone hotspot
+const ph=new THREE.Group();ph.position.set(-36,0,12);
+ph.add(at(box(7.4,.8,15.2,0x1a1c20,{roughness:.3}),0,.4,0));
+const scr=new THREE.Mesh(new THREE.PlaneGeometry(6.8,14.4),new THREE.MeshBasicMaterial({map:tex(256,540,(g,w,h)=>{g.fillStyle='#0b1f3f';g.fillRect(0,0,w,h);g.strokeStyle='#5aa9ff';g.lineWidth=14;g.lineCap='round';for(let i=0;i<3;i++){g.beginPath();g.arc(w/2,250,40+i*42,Math.PI*1.22,Math.PI*1.78);g.stroke()}g.fillStyle='#5aa9ff';g.beginPath();g.arc(w/2,250,14,0,7);g.fill();g.fillStyle='#fff';g.font='700 40px Figtree,sans-serif';g.textAlign='center';g.fillText('Hotspot',w/2,330);g.font='32px Figtree,sans-serif';g.fillText('4G · 1 qurilma',w/2,380)})}));
+scr.rotation.x=-Math.PI/2;scr.position.y=.81;ph.add(scr);
+anchor('phone',ph,0,1,0);anchor('L_phone',ph,0,4,0);
+part('phone',ph,{name:'Telefon hotspot / 4G modem',color:'#0b1f3f',what:'Mobil internet manbai: telefon yoki USB 4G modem.',job:'Pi Wi-Fi orqali ulanadi. Har bir kadr (~150 KB JPEG + GPS) HTTPS bilan serverga ketadi.',link:'Wi-Fi (simsiz). 4G modem bo’lsa — Pi ning USB portiga.'});
+explodeList.push({obj:ph,base:ph.position.clone(),off:V3(0,8,4)});
+
+// ---- Cables (rebuilt when exploded)
+const W=o=>{const v=V3(0,0,0);o.getWorldPosition(v);return v};
+const cableDefs=[
+ {from:'camUsb',to:'usb3',r:.28,color:0x15171a,pts:(a,b)=>[a,a.clone().add(V3(-2,-5,0)),V3(b.x+8,b.y+6,b.z+2),b.clone().add(V3(2.5,0,0)),b],flow:{color:0x0a5cff,n:4,sp:.35}},
+ {from:'g0',to:'pin1',r:.14,color:0xe6261f,pts:j},{from:'g1',to:'pin6',r:.14,color:0x222222,pts:j},
+ {from:'g2',to:'pin10',r:.14,color:0xffb400,pts:j,flow:{color:0xffb400,n:3,sp:.5}},{from:'g3',to:'pin8',r:.14,color:0x00a05a,pts:j},
+ {from:'fan',to:'pin4',r:.1,color:0xe6261f,pts:jf},{from:'fan',to:'pin14',r:.1,color:0x222222,pts:jf},
+ {from:'pwOut',to:'usbc',r:.3,color:0x202327,pts:(a,b)=>[a,a.clone().add(V3(5,1.5,0)),V3(b.x-4,b.y+1.5,b.z+8),b.clone().add(V3(0,0,1.5)),b],flow:{color:0xff4a3d,n:3,sp:.3}},
+];
+function j(a,b){const m=a.clone().lerp(b,.5);m.y=Math.max(a.y,b.y)+4;return[a,a.clone().add(V3(-1,1.5,0)),m,b.clone().add(V3(0,2.5,0)),b]}
+function jf(a,b){return[a,a.clone().add(V3(-1,0,0)),b.clone().add(V3(0,2,0)),b]}
+const cableGroup=new THREE.Group();dS.add(cableGroup);
+const wifiMat=new THREE.LineDashedMaterial({color:0x0a5cff,dashSize:1.2,gapSize:1});let wifiLine=null;
+const flows=[];
+function buildCables(){
+  dS.updateMatrixWorld(true);
+  cableGroup.children.slice().forEach(c=>{c.geometry.dispose();cableGroup.remove(c)});
+  flows.length=0;
+  for(const c of cableDefs){
+    const a=W(anchors[c.from]),b=W(anchors[c.to]);
+    const curve=new THREE.CatmullRomCurve3(c.pts(a,b),false,'centripetal');
+    const m=new THREE.Mesh(new THREE.TubeGeometry(curve,64,c.r,8),mat(c.color,{roughness:.5}));m.castShadow=true;cableGroup.add(m);
+    if(c.flow)flows.push({curve,...c.flow});
+  }
+  const a=W(anchors.Lpicase).add(V3(0,-2,0)),b=W(anchors.phone);
+  const mid=a.clone().lerp(b,.5);mid.y+=10;
+  const curve=new THREE.QuadraticBezierCurve3(a,mid,b);
+  wifiLine=new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(40)),wifiMat);wifiLine.computeLineDistances();wifiLine.visible=$('#ckFlow').checked;cableGroup.add(wifiLine);
+  flows.push({curve,color:0x0a5cff,n:3,sp:.45});
+}
+const pulseGeo=new THREE.SphereGeometry(.45,12,8);const pulses=[];
+function syncPulses(){
+  while(pulses.length){const p=pulses.pop();dS.remove(p)}
+  flows.forEach((f,fi)=>{for(let i=0;i<f.n;i++){const m=new THREE.Mesh(pulseGeo,new THREE.MeshBasicMaterial({color:f.color}));m.userData={fi,i};dS.add(m);pulses.push(m)}});
+}
+// clone materials per part so highlight doesn't bleed
+for(const k in parts)parts[k].group.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh){o.material=o.material.clone();o.userData.em=o.material.emissive?o.material.emissive.getHex():0;o.userData.ei=o.material.emissiveIntensity}});
+function applyExplode(t){for(const e of explodeList)e.obj.position.copy(e.base).addScaledVector(e.off,t);buildCables();syncPulses()}
+applyExplode(0);
+
+// ---- Parts UI
+let selected='pi';
+const partKeys=['cam','pi','gps','power','phone'];
+const labelEls={};
+$('#partList').innerHTML=partKeys.map(k=>`<button data-k="${k}" aria-pressed="false"><span class="sw" style="background:${parts[k].info.color}"></span>${parts[k].info.name}</button>`).join('');
+labelsEl.innerHTML=partKeys.map(k=>`<div class="lb" data-k="${k}">${parts[k].info.name.split(' (')[0].replace(' / 4G modem','')}</div>`).join('');
+labelsEl.querySelectorAll('.lb').forEach(e=>{labelEls[e.dataset.k]=e;e.onclick=()=>select(e.dataset.k)});
+$('#partList').querySelectorAll('button').forEach(b=>b.onclick=()=>select(b.dataset.k));
+function select(k){
+  selected=k;
+  for(const key in parts)parts[key].group.traverse(o=>{if(o.isMesh&&o.material.emissive&&o.userData.em!==undefined){o.material.emissive.setHex(key===k?0x1e4fbf:o.userData.em);o.material.emissiveIntensity=key===k?.45:o.userData.ei}});
+  $('#partList').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+  for(const key in labelEls)labelEls[key].classList.toggle('sel',key===k);
+  const i=parts[k].info;
+  $('#partCard').innerHTML=`<h3>${i.name}</h3><p>${i.what}</p><p><b>Vazifasi:</b> ${i.job}</p><p><b>Ulanish:</b> ${i.link}</p>`;
+}
+select('pi');
+$('#explode').oninput=e=>applyExplode(+e.target.value);
+$('#ckLabels').onchange=e=>{labelsEl.hidden=!e.target.checked};
+$('#ckFlow').onchange=e=>{const v=e.target.checked;pulses.forEach(p=>p.visible=v);if(wifiLine)wifiLine.visible=v};
+const ray=new THREE.Raycaster();let downAt=null;
+canvas.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY]});
+canvas.addEventListener('pointerup',e=>{
+  if(mode!=='dev'||!downAt||Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>5)return;
+  const r=canvas.getBoundingClientRect();
+  ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},dCam);
+  const hits=ray.intersectObjects(partKeys.map(k=>parts[k].group),true);
+  for(const h of hits){let o=h.object;while(o&&!o.userData.part)o=o.parent;if(o){select(o.userData.part);break}}
+});
+
+/* =========================== STREET SCENE (1 unit = 1 m) =========================== */
+const sS=new THREE.Scene();sS.background=new THREE.Color(0xbfe3f5);sS.fog=new THREE.Fog(0xbfe3f5,90,260);
+sS.add(new THREE.HemisphereLight(0xffffff,0x7a8a6a,.85));
+const sun=new THREE.DirectionalLight(0xffffff,.75);sun.position.set(-40,80,30);sS.add(sun);
+const sCam=new THREE.PerspectiveCamera(55,1,.1,600);
+const ROAD_END=620;
+const ground=at(new THREE.Mesh(new THREE.PlaneGeometry(1400,400),mat(0x9fb48a,{roughness:1,polygonOffset:true,polygonOffsetFactor:4,polygonOffsetUnits:4})),300,-.25,0);ground.rotation.x=-Math.PI/2;sS.add(ground);
+const road=at(new THREE.Mesh(new THREE.PlaneGeometry(760,10),mat(0x3a3e44,{roughness:.95})),300,0,0);road.rotation.x=-Math.PI/2;sS.add(road);
+for(const s of[-1,1]){const sw=at(new THREE.Mesh(new THREE.PlaneGeometry(760,5),mat(0xd5d2cb,{roughness:1})),300,.03,s*7.5);sw.rotation.x=-Math.PI/2;sS.add(sw);
+  const curb=at(box(760,.18,.3,0xeeeeee),300,.09,s*5);sS.add(curb)}
+const dashGeo=new THREE.BoxGeometry(3,.02,.18);const dashes=new THREE.InstancedMesh(dashGeo,new THREE.MeshBasicMaterial({color:0xf3f3f3}),130);
+for(let i=0;i<130;i++){dm.position.set(-70+i*6,.02,0);dm.rotation.set(0,0,0);dm.updateMatrix();dashes.setMatrixAt(i,dm.matrix)}sS.add(dashes);
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const winTex=tex(64,128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#7d93a8';for(let y=8;y<h;y+=24)for(let x=6;x<w;x+=20)g.fillRect(x,y,12,14)});
+winTex.wrapS=winTex.wrapT=THREE.RepeatWrapping;winTex.repeat.set(3,4);
+const facade=[0xe8dcc8,0xcfd8e0,0xf0e6d8,0xd9c6b0,0xe3e7ea,0xc8b8a6].map(c=>mat(c,{map:winTex,roughness:.9}));
+const ADS=[
+ {x:55,side:1,kind:'bb',title:'Yangi uylar',sub:'Chilonzor, 3-xonali',bg:'#0a5cff',qr:true,v:'legal',r:'ok'},
+ {x:118,side:-1,kind:'banner',title:'CHEGIRMA 50%',sub:'faqat shu hafta',bg:'#ffb400',fg:'#111',qr:false,v:'illegal',r:'no_permit'},
+ {x:172,side:1,kind:'shop',title:'NON UYI',bg:'#00a05a',v:'skip',r:'own_sign'},
+ {x:238,side:-1,kind:'bb',title:'Kredit 0%',sub:'12 oyga',bg:'#6b3cff',qr:true,v:'illegal',r:'expired'},
+ {x:325,side:1,kind:'bb',title:'Energetik ichimlik',sub:'kuch beradi',bg:'#e6261f',qr:true,v:'illegal',r:'forbidden_zone'},
+ {x:400,side:-1,kind:'stand',title:'Telefon ta’miri',sub:'tez va arzon',bg:'#ff6a00',qr:true,v:'illegal',r:'qr_unknown'},
+ {x:470,side:1,kind:'bb',title:'Avto salon',sub:'yangi modellar',bg:'#13242e',qr:false,v:'legal',r:'ok_registry'},
+ {x:545,side:-1,kind:'banner',title:'Mebel',sub:'ulgurji narxda',bg:'#c8371e',qr:true,v:'illegal',r:'qr_mismatch'},
+];
+const REASON={ok:'QR kod reyestrda bor, muddati amal qiladi',ok_registry:'QR o’qilmadi, lekin 40 m ichida ruxsatnoma bor',no_permit:'Bu joyda ruxsatnoma yo’q',expired:'Ruxsatnoma muddati o’tgan',forbidden_zone:'Maktab yonidagi taqiqlangan hudud (30 m)',qr_unknown:'QR kod reyestrda yo’q (soxta)',qr_mismatch:'QR kod boshqa manzilga tegishli',own_sign:'Do’konning o’z binosidagi peshlavhasi, reklama emas'};
+const KIND={bb:'Bilbord',banner:'Banner',shop:'Peshlavha',stand:'Ko’chma stend'};
+function adTex(a){return tex(512,256,(g,w,h)=>{g.fillStyle=a.bg;g.fillRect(0,0,w,h);g.fillStyle=a.fg||'#fff';g.font='800 58px Figtree,sans-serif';g.textBaseline='top';
+  const t=a.title;let fs=58;while(g.measureText(t).width>(a.qr?330:460)&&fs>30){fs-=4;g.font=`800 ${fs}px Figtree,sans-serif`}g.fillText(t,28,48);
+  if(a.sub){g.font='500 30px Figtree,sans-serif';g.globalAlpha=.85;g.fillText(a.sub,30,64+fs);g.globalAlpha=1}
+  if(a.qr){g.fillStyle='#fff';g.fillRect(380,120,108,108);g.fillStyle='#000';let s=a.x*13+1;for(let y=0;y<9;y++)for(let x=0;x<9;x++){s=s*16807%2147483647;if(s%2||(x<3&&y<3)||(x>5&&y<3)||(x<3&&y>5))g.fillRect(386+x*10.7,126+y*10.7,10.7,10.7)}g.fillStyle='#fff';[[386,126],[450,126],[386,190]].forEach(([x,y])=>{g.fillRect(x+3,y+3,26,26)});g.fillStyle='#000';[[386,126],[450,126],[386,190]].forEach(([x,y])=>{g.fillRect(x+8,y+8,16,16)})}
+})}
+function addBuilding(x0,len,side,h,matI){const d=10+rnd()*6;const b=at(box(len,h,d,facade[matI]),x0+len/2,h/2,side*(11+d/2));sS.add(b);
+  const roof=at(box(len+.4,.4,d+.4,0x8d8f93),x0+len/2,h+.2,side*(11+d/2));sS.add(roof)}
+// school + forbidden zone
+const SCHOOL={x:330,z:24};
+sS.add(at(box(40,9,14,mat(0xf2e3b6,{map:winTex})),SCHOOL.x,4.5,SCHOOL.z));
+sS.add(at(box(40.4,.5,14.4,0xb7472a),SCHOOL.x,9.2,SCHOOL.z));
+const schoolSign=new THREE.Mesh(new THREE.PlaneGeometry(10,1.8),new THREE.MeshBasicMaterial({map:tex(512,92,(g,w,h)=>{g.fillStyle='#14427a';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='800 56px Figtree,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('MAKTAB № 47',w/2,h/2+3)})}));
+schoolSign.position.set(SCHOOL.x,7.2,SCHOOL.z-7.05);schoolSign.rotation.y=Math.PI;sS.add(schoolSign);
+const zone=new THREE.Mesh(new THREE.CircleGeometry(30,64),new THREE.MeshBasicMaterial({color:0xe6261f,transparent:true,opacity:.18,depthWrite:false}));zone.rotation.x=-Math.PI/2;zone.position.set(SCHOOL.x,.06,12);sS.add(zone);
+const zoneRing=new THREE.Mesh(new THREE.RingGeometry(29.4,30,96),new THREE.MeshBasicMaterial({color:0xe6261f,transparent:true,opacity:.7}));zoneRing.rotation.x=-Math.PI/2;zoneRing.position.set(SCHOOL.x,.07,12);sS.add(zoneRing);
+// buildings along both sides
+for(const side of[-1,1]){let x=-80;while(x<720){const len=12+rnd()*14;
+  const clashSchool=side===1&&x+len>SCHOOL.x-22&&x<SCHOOL.x+22;const clashShop=side===1&&x+len>160&&x<186;
+  if(!clashSchool&&!clashShop)addBuilding(x,len,side,8+rnd()*22,Math.floor(rnd()*facade.length));x+=len+2+rnd()*4}}
+// trees
+const trunkG=new THREE.CylinderGeometry(.18,.25,2.4,6),crownG=new THREE.IcosahedronGeometry(1.7,0);const trunkM=mat(0x6b4a2f),crownM=mat(0x3f8f45,{flatShading:true});
+for(const side of[-1,1])for(let x=-60;x<700;x+=11+rnd()*6){if(ADS.some(a=>Math.abs(a.x-x)<8&&a.side===side))continue;const t=at(new THREE.Mesh(trunkG,trunkM),x,1.2,side*9.3);sS.add(t);const c=at(new THREE.Mesh(crownG,crownM),x,3.2,side*9.3);c.scale.setScalar(.8+rnd()*.5);sS.add(c)}
+// ads
+for(const a of ADS){
+  const g=new THREE.Group();const z=a.side*8.4;g.position.set(a.x,0,z);sS.add(g);
+  const faceM=new THREE.MeshBasicMaterial({map:adTex(a)});const backM=mat(0x55595f);
+  let w,h,y;const holder=new THREE.Group();
+  if(a.kind==='bb'){w=6;h=3;y=6;g.add(at(cyl(.22,.28,y,0x6d7178,12,{metalness:.5}),0,y/2,0))}
+  else if(a.kind==='banner'){w=5;h=1.7;y=3.2;for(const dx of[-2.4,2.4])holder.add(at(cyl(.08,.08,y+.9,0x6d7178,8),dx,(y+.9)/2,-.15))}
+  else if(a.kind==='stand'){w=1.1;h=1.5;y=.9;g.position.z=a.side*6.3;for(const dx of[-.5,.5])holder.add(at(box(.06,1.7,.06,0x55595f),dx,.85,-.25))}
+  else {w=8;h=1.6;y=5.6;g.position.z=a.side*11.05;
+    const sb=at(box(26,9,12,mat(0xe9dcc4,{map:winTex})),0,4.5,a.side*6.05);g.add(sb);
+    sS.add(at(box(26.4,.4,12.4,0x8d8f93),a.x,9.2,a.side*(11.05+6.05)));
+    g.add(at(box(2.4,3,.2,0x6d4a2f),-6,1.5,-a.side*.02))}
+  const frameM=mat(0x2f3338,{metalness:.4});
+  const frame=at(box(w+.3,h+.3,.18,frameM),0,y,0);
+  const panel=new THREE.Mesh(new THREE.BoxGeometry(w,h,.22),[backM,backM,backM,backM,faceM,backM]);panel.position.y=y;
+  holder.add(frame,panel);g.add(holder);if(a.kind==='shop')holder.position.z=-a.side*.2;
+  holder.rotation.y=a.kind==='shop'?(a.side>0?Math.PI:0):Math.atan2(-1,-a.side*1.25);
+  if(a.kind==='banner')holder.rotation.y=Math.atan2(-.6,-a.side);
+  a.g=g;a.frame=frame;a.panel=panel;a.top=y+h/2;
+  sS.updateMatrixWorld(true);a.box=new THREE.Box3().setFromObject(panel);
+}
+// car
+const car=new THREE.Group();sS.add(car);
+car.add(at(box(4.3,.75,1.85,0xf4f5f7,{roughness:.35,metalness:.3}),0,.72,0));
+const cab=at(box(2.3,.7,1.65,0x1c2a38,{roughness:.1,metalness:.6}),-.25,1.45,0);car.add(cab);
+car.add(at(box(2.2,.12,1.7,0xf4f5f7),-.3,1.84,0));
+for(const [x,z] of[[1.35,.92],[1.35,-.92],[-1.35,.92],[-1.35,-.92]]){const w=cyl(.36,.36,.26,0x141414,16);w.rotation.x=Math.PI/2;w.position.set(x,.36,z);car.add(w)}
+car.add(at(box(.08,.18,.5,0xfff4b0,{emissive:0xfff4b0,emissiveIntensity:.6}),2.16,.8,.62),at(box(.08,.18,.5,0xfff4b0,{emissive:0xfff4b0,emissiveIntensity:.6}),2.16,.8,-.62));
+const devDot=at(box(.18,.16,.36,0x111111),.85,1.55,0);car.add(devDot);
+const coneM=new THREE.MeshBasicMaterial({color:0x0a5cff,transparent:true,opacity:.06,depthWrite:false,side:THREE.DoubleSide});
+const cone=new THREE.Mesh(new THREE.ConeGeometry(Math.tan(33*Math.PI/180)*45,45,4,1,true),coneM);cone.rotation.z=Math.PI/2;cone.rotation.x=Math.PI/4;cone.position.set(.9+22.5,1.55,0);cone.scale.set(1,1,.45);car.add(cone);
+const pipCam=new THREE.PerspectiveCamera(40,16/9,.1,300);
+const LANE=2.5;
+// markers
+function markTex(st){return tex(128,128,(g)=>{g.fillStyle=st==='legal'?'#00a05a':st==='illegal'?'#e6261f':'#8a939e';g.beginPath();g.arc(64,64,58,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=14;g.lineCap='round';g.beginPath();
+  if(st==='legal'){g.moveTo(36,66);g.lineTo(56,86);g.lineTo(94,44)}else if(st==='illegal'){g.moveTo(42,42);g.lineTo(86,86);g.moveTo(86,42);g.lineTo(42,86)}else{g.moveTo(38,64);g.lineTo(90,64)}g.stroke()})}
+const MT={legal:markTex('legal'),illegal:markTex('illegal'),skip:markTex('skip')};
+const packets=[];const packetGeo=new THREE.SphereGeometry(.35,12,8);const packetM=new THREE.MeshBasicMaterial({color:0x0a5cff});
+
+/* ---- sim state ---- */
+const S={x:-10,dist:0,lastCap:0,frames:0,running:true,speed:2,view:'chase',clock:9*3600,flash:0,tasks:[],counts:{ad:0,il:0,le:0},log:[]};
+const LAT0=41.31110,LON0=69.27970;
+const gpsOf=(x,z)=>[LAT0-z/111320,LON0+x/(111320*Math.cos(LAT0*Math.PI/180))];
+const fmtT=s=>{s=Math.floor(s);return[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')};
+function resetSim(){
+  Object.assign(S,{x:-10,dist:0,lastCap:0,frames:0,running:true,clock:9*3600,flash:0,tasks:[],counts:{ad:0,il:0,le:0},log:[]});
+  for(const a of ADS){a.state=null;a.pending=false;a.frame.material.color.setHex(0x2f3338);a.frame.material.emissive.setHex(0);if(a.marker){sS.remove(a.marker);a.marker=null}}
+  packets.forEach(p=>sS.remove(p.m));packets.length=0;renderLog();$('#bPlay').textContent='Pauza';
+}
+const pipeEls=[...document.querySelectorAll('#pipe div')];const pipeT=[0,0,0,0,0];
+const light=i=>{pipeT[i]=.3};
+function capture(){
+  S.frames++;S.flash=1;light(0);
+  const cx=S.x+2.3,cz=LANE;
+  const seen=ADS.filter(a=>{const c=a.box.getCenter(V3(0,0,0));const dx=c.x-cx,dz=c.z-cz;return dx>3&&Math.hypot(dx,dz)<50&&Math.abs(Math.atan2(dz,dx))<31*Math.PI/180});
+  const p=new THREE.Mesh(packetGeo,packetM);const start=V3(cx,1.8,cz);p.position.copy(start);sS.add(p);packets.push({m:p,start,t:0});
+  const [lat,lon]=gpsOf(cx,cz);const clk=S.clock;
+  S.tasks.push({t:.35,fn:()=>light(1)},{t:.8,fn:()=>light(2)},{t:1.15,fn:()=>light(3)},{t:1.45,fn:()=>{light(4);
+    for(const a of seen){if(a.state||!a.pendingBy||a.pendingBy!==clk)continue;finish(a,lat,lon,clk)}}});
+  for(const a of seen){if(a.state||a.pending)continue;a.pending=true;a.pendingBy=clk}
+}
+function finish(a,lat,lon,clk){
+  a.state=a.v;a.pending=false;
+  const col=a.v==='legal'?0x00a05a:a.v==='illegal'?0xe6261f:0x8a939e;a.frame.material.color.setHex(col);a.frame.material.emissive.setHex(col);a.frame.material.emissiveIntensity=.35;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:MT[a.v],depthTest:false}));sp.scale.set(2.2,2.2,1);const c=a.box.getCenter(V3(0,0,0));sp.position.set(c.x,a.box.max.y+1.6,c.z);sS.add(sp);a.marker=sp;
+  if(a.v!=='skip'){S.counts.ad++;if(a.v==='illegal')S.counts.il++;else S.counts.le++}
+  S.log.unshift({a,lat,lon,clk});renderLog();
+}
+function renderLog(){
+  const el=$('#log');
+  if(!S.log.length){el.innerHTML='<li class="empty" style="border:0;background:none;padding:0">Mashina yurganda natijalar shu yerda chiqadi.</li>';return}
+  el.innerHTML=S.log.map(({a,lat,lon,clk})=>{const vt=a.v==='legal'?'Qonuniy':a.v==='illegal'?'Noqonuniy':'Reklama emas';
+    return`<li class="${a.v}"><div class="t"><span>${KIND[a.kind]} «${a.title}»</span><span style="color:${a.v==='legal'?'var(--green)':a.v==='illegal'?'var(--red)':'var(--mute)'}">${vt}</span></div><div>${REASON[a.r]}</div><div class="m">${fmtT(clk)} · ${lat.toFixed(5)}, ${lon.toFixed(5)}</div></li>`}).join('');
+}
+$('#bPlay').onclick=()=>{if(S.x>=ROAD_END){resetSim();return}S.running=!S.running;$('#bPlay').textContent=S.running?'Pauza':'Davom etish'};
+$('#bReset').onclick=resetSim;
+$('#speed').onchange=e=>S.speed=+e.target.value;
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{S.view=b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+
+function updateSim(dt){
+  const k=dt*S.speed;
+  if(S.running){const v=12;S.x+=v*k;S.dist+=v*k;S.clock+=k;
+    if(S.dist-S.lastCap>=15){S.lastCap+=15;capture()}
+    if(S.x>=ROAD_END){S.running=false;$('#bPlay').textContent='Qayta boshlash'}}
+  for(let i=S.tasks.length-1;i>=0;i--){S.tasks[i].t-=k;if(S.tasks[i].t<=0){const f=S.tasks[i].fn;S.tasks.splice(i,1);f()}}
+  for(let i=packets.length-1;i>=0;i--){const p=packets[i];p.t+=k/0.8;const t=Math.min(p.t,1);p.m.position.set(p.start.x+t*14,p.start.y+t*t*34,p.start.z-t*6);p.m.scale.setScalar(1-t*.6);if(p.t>=1){sS.remove(p.m);packets.splice(i,1)}}
+  car.position.set(S.x,0,LANE);
+  car.children.forEach(c=>{if(c.geometry&&c.geometry.type==='CylinderGeometry')c.rotation.y-=S.running?12*k/.36:0});
+  S.flash=Math.max(0,S.flash-dt*3);coneM.opacity=.06+S.flash*.25;
+  for(let i=0;i<5;i++){pipeT[i]=Math.max(0,pipeT[i]-dt);pipeEls[i].classList.toggle('on',pipeT[i]>0)}
+  const c=car.position;
+  if(S.view==='chase'){sCam.position.set(c.x-14,7,c.z-1.5);sCam.lookAt(c.x+14,1.5,c.z)}
+  else if(S.view==='side'){sCam.position.set(c.x+4,5,c.z-24);sCam.lookAt(c.x+10,2.5,c.z+3)}
+  else {sCam.position.set(c.x+10,78,c.z+.1);sCam.lookAt(c.x+16,0,c.z)}
+  pipCam.position.set(c.x+2.3,1.5,c.z);pipCam.lookAt(c.x+22,1.9,c.z);
+}
+let statT=0;
+function updateStats(){
+  $('#sDist').textContent=Math.round(S.dist)+' m';$('#sSpd').textContent=S.running?43:0;
+  $('#sFr').textContent=S.frames;$('#sAd').textContent=S.counts.ad;$('#sIl').textContent=S.counts.il;$('#sLe').textContent=S.counts.le;
+}
+$('#sSpd').parentElement.querySelector('span').textContent='Tezlik (km/soat)';
+
+/* ---- pip overlay ---- */
+const pctx=pipC.getContext('2d');let pipR={x:12,y:12,w:300,h:169};
+function drawPip(){
+  const dpr=Math.min(devicePixelRatio,2);
+  if(pipC.width!==Math.round(pipR.w*dpr)){pipC.width=Math.round(pipR.w*dpr);pipC.height=Math.round(pipR.h*dpr);pipC.style.width=pipR.w+'px';pipC.style.height=pipR.h+'px'}
+  const g=pctx;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,pipR.w,pipR.h);
+  const cx=S.x+2.3;
+  for(const a of ADS){const ctr=a.box.getCenter(V3(0,0,0));const dx=ctr.x-cx;if(dx<2||dx>55)continue;
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,ok=true;
+    for(let i=0;i<8;i++){const v=V3(i&1?a.box.max.x:a.box.min.x,i&2?a.box.max.y:a.box.min.y,i&4?a.box.max.z:a.box.min.z).project(pipCam);if(v.z>1){ok=false;break}
+      const px=(v.x+1)/2*pipR.w,py=(1-v.y)/2*pipR.h;x0=Math.min(x0,px);y0=Math.min(y0,py);x1=Math.max(x1,px);y1=Math.max(y1,py)}
+    if(!ok||x1<0||x0>pipR.w||y1<0||y0>pipR.h||x1-x0<4)continue;
+    const col=a.state==='legal'?'#00a05a':a.state==='illegal'?'#e6261f':a.state==='skip'?'#b8c0c8':'#ffb400';
+    g.strokeStyle=col;g.lineWidth=2;g.strokeRect(x0,y0,x1-x0,y1-y0);
+    const lbl=a.state==='legal'?'qonuniy':a.state==='illegal'?'NOQONUNIY':a.state==='skip'?'peshlavha':(a.kind==='shop'?'signboard':'billboard')+' '+(0.71+((a.x*7)%25)/100).toFixed(2);
+    g.font='600 11px Figtree,sans-serif';const tw=g.measureText(lbl).width+8;g.fillStyle=col;g.fillRect(x0,Math.max(0,y0-16),tw,16);g.fillStyle=a.state?'#fff':'#111';g.fillText(lbl,x0+4,Math.max(0,y0-16)+12);
+  }
+  g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,0,pipR.w,20);g.fillStyle='#fff';g.font='600 11px Figtree,sans-serif';
+  g.fillText('USB kamera · AI ko’rinishi',7,14);
+  const [lat,lon]=gpsOf(cx,LANE);const gt=`GPS ${lat.toFixed(5)}, ${lon.toFixed(5)}`;g.fillText(gt,pipR.w-g.measureText(gt).width-7,14);
+  g.fillStyle='#e6261f';g.beginPath();g.arc(pipR.w-10,pipR.h-10,4,0,7);g.fill();
+  if(S.flash>0){g.fillStyle=`rgba(255,255,255,${S.flash*.7})`;g.fillRect(0,0,pipR.w,pipR.h)}
+}
+
+/* =========================== loop =========================== */
+let mode='dev';
+function setMode(m){mode=m;$('#tDev').setAttribute('aria-selected',m==='dev');$('#tSim').setAttribute('aria-selected',m==='sim');
+  $('#pDev').hidden=m!=='dev';$('#pSim').hidden=m!=='sim';pipC.hidden=m!=='sim';labelsEl.style.display=m==='dev'?'':'none';orbit.enabled=m==='dev';
+  $('#hint').textContent=m==='dev'?'Aylantirish: sichqoncha yoki barmoq · Qismni bosing':'Har 15 m da kadr → server → natija';
+  try{location.hash=m==='sim'?'simulyatsiya':'qurilma'}catch(e){}}
+$('#tDev').onclick=()=>setMode('dev');$('#tSim').onclick=()=>setMode('sim');
+let vw=0,vh=0;
+const ro=new ResizeObserver(()=>{vw=view.clientWidth;vh=view.clientHeight;renderer.setSize(vw,vh,false);dCam.aspect=vw/vh;dCam.updateProjectionMatrix();sCam.aspect=vw/vh;sCam.updateProjectionMatrix();
+  const w=Math.round(Math.min(vw*.44,340));pipR={x:12,y:12,w,h:Math.round(w*9/16)}});
+ro.observe(view);
+const clock=new THREE.Clock();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(){
+  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+  if(!vw){requestAnimationFrame(frame);return}
+  if(mode==='dev'){
+    orbit.update();blades.rotation.y+=reduce?0:dt*18;
+    const flowOn=$('#ckFlow').checked;
+    for(const p of pulses){const f=flows[p.userData.fi];if(!f)continue;const u=((t*f.sp)+p.userData.i/f.n)%1;p.position.copy(f.curve.getPointAt(u));p.visible=flowOn}
+    renderer.setScissorTest(false);renderer.setViewport(0,0,vw,vh);renderer.setClearColor(0x000000,0);renderer.render(dS,dCam);
+    if(!labelsEl.hidden)for(const k of partKeys){const v=W(anchors['L_'+k]).project(dCam);const e=labelEls[k];e.style.left=((v.x+1)/2*vw)+'px';e.style.top=((1-v.y)/2*vh)+'px';e.style.display=v.z<1?'':'none'}
+  }else{
+    updateSim(dt);
+    renderer.setScissorTest(false);renderer.setViewport(0,0,vw,vh);renderer.render(sS,sCam);
+    const r=pipR;cone.visible=false;
+    renderer.setScissorTest(true);renderer.setScissor(r.x,r.y,r.w,r.h);renderer.setViewport(r.x,r.y,r.w,r.h);renderer.render(sS,pipCam);renderer.setScissorTest(false);cone.visible=true;
+    drawPip();statT+=dt;if(statT>.1){statT=0;updateStats()}
+  }
+  requestAnimationFrame(frame);
+}
+if(location.hash==='#simulyatsiya')setMode('sim');
+requestAnimationFrame(frame);
+}
+</script>

@@ -1,0 +1,250 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200mm" height="500mm" viewBox="0 0 1200 500" xmlns:c2pa="http://c2pa.org/manifest">
+<style>.cut{fill:none;stroke:#e6261f;stroke-width:.3}.hole{fill:none;stroke:#e6261f;stroke-width:.3}.lbl{font:600 9px sans-serif;fill:#0a5cff}.dim{font:7px sans-serif;fill:#0a5cff}.sheet{fill:none;stroke:#999;stroke-width:.3;stroke-dasharray:4 3}</style>
+<rect class="sheet" x="0" y="0" width="1200" height="500"/>
+<g class="pc" data-id="P1">
+<path class="cut" d="M370 5h320v320h-320Z"/>
+<circle class="hole" cx="410" cy="65" r="3.5"/>
+<circle class="hole" cx="410" cy="265" r="3.5"/>
+<circle class="hole" cx="650" cy="65" r="3.5"/>
+<circle class="hole" cx="650" cy="265" r="3.5"/>
+<circle class="hole" cx="490" cy="115" r="3.0"/>
+<circle class="hole" cx="510" cy="115" r="3.0"/>
+<circle class="hole" cx="530" cy="115" r="3.0"/>
+<circle class="hole" cx="550" cy="115" r="3.0"/>
+<circle class="hole" cx="570" cy="115" r="3.0"/>
+<circle class="hole" cx="490" cy="215" r="3.0"/>
+<circle class="hole" cx="510" cy="215" r="3.0"/>
+<circle class="hole" cx="530" cy="215" r="3.0"/>
+<circle class="hole" cx="550" cy="215" r="3.0"/>
+<circle class="hole" cx="570" cy="215" r="3.0"/>
+<text class="lbl" x="530.0" y="165.0" text-anchor="middle">P1 Taban</text>
+<text class="dim" x="530.0" y="175.0" text-anchor="middle">320 × 320 mm</text>
+</g>
+<g class="pc" data-id="P2">
+<path class="cut" d="M695 5h320v110h-320Z"/>
+<rect class="hole" x="815" y="30" width="80" height="50"/>
+<text class="lbl" x="855.0" y="103" text-anchor="middle">P2 Old devor</text>
+<text class="dim" x="855.0" y="113" text-anchor="middle">320 × 110 mm</text>
+</g>
+<g class="pc" data-id="P3">
+<path class="cut" d="M695 120h320v110h-320Z"/>
+<rect class="hole" x="815" y="145" width="80" height="50"/>
+<circle class="hole" cx="960" cy="155" r="19.0"/>
+<circle class="hole" cx="944" cy="139" r="1.75"/>
+<circle class="hole" cx="976" cy="139" r="1.75"/>
+<circle class="hole" cx="944" cy="171" r="1.75"/>
+<circle class="hole" cx="976" cy="171" r="1.75"/>
+<circle class="hole" cx="745" cy="205" r="6.25"/>
+<text class="lbl" x="775" y="175.0" text-anchor="middle">P3 Orqa devor</text>
+<text class="dim" x="775" y="185.0" text-anchor="middle">320 × 110 mm</text>
+</g>
+<g class="pc" data-id="P4">
+<path class="cut" d="M695 235h310v110h-310Z"/>
+<rect class="hole" x="810" y="260" width="80" height="50"/>
+<text class="lbl" x="850.0" y="290.0" text-anchor="middle">P4 Yon devor</text>
+<text class="dim" x="850.0" y="300.0" text-anchor="middle">310 × 110 mm</text>
+</g>
+<g class="pc" data-id="P4">
+<path class="cut" d="M695 350h310v110h-310Z"/>
+<rect class="hole" x="810" y="375" width="80" height="50"/>
+<text class="lbl" x="850.0" y="405.0" text-anchor="middle">P4 Yon devor</text>
+<text class="dim" x="850.0" y="415.0" text-anchor="middle">310 × 110 mm</text>
+</g>
+<g class="pc" data-id="P5">
+<path class="cut" d="M5 5h360v360h-360Z"/>
+<circle class="hole" cx="40" cy="40" r="2.25"/>
+<circle class="hole" cx="40" cy="330" r="2.25"/>
+<circle class="hole" cx="330" cy="40" r="2.25"/>
+<circle class="hole" cx="330" cy="330" r="2.25"/>
+<text class="lbl" x="185.0" y="185.0" text-anchor="middle">P5 Qopqoq</text>
+<text class="dim" x="185.0" y="195.0" text-anchor="middle">360 × 360 mm</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M330 470h20v20h-20Z"/>
+<circle class="hole" cx="340" cy="480" r="2.25"/>
+<text class="dim" x="340.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M355 470h20v20h-20Z"/>
+<circle class="hole" cx="365" cy="480" r="2.25"/>
+<text class="dim" x="365.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M380 470h20v20h-20Z"/>
+<circle class="hole" cx="390" cy="480" r="2.25"/>
+<text class="dim" x="390.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M405 470h20v20h-20Z"/>
+<circle class="hole" cx="415" cy="480" r="2.25"/>
+<text class="dim" x="415.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M430 470h20v20h-20Z"/>
+<circle class="hole" cx="440" cy="480" r="2.25"/>
+<text class="dim" x="440.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M455 470h20v20h-20Z"/>
+<circle class="hole" cx="465" cy="480" r="2.25"/>
+<text class="dim" x="465.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M480 470h20v20h-20Z"/>
+<circle class="hole" cx="490" cy="480" r="2.25"/>
+<text class="dim" x="490.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M505 470h20v20h-20Z"/>
+<circle class="hole" cx="515" cy="480" r="2.25"/>
+<text class="dim" x="515.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M530 470h20v20h-20Z"/>
+<circle class="hole" cx="540" cy="480" r="2.25"/>
+<text class="dim" x="540.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M555 470h20v20h-20Z"/>
+<circle class="hole" cx="565" cy="480" r="2.25"/>
+<text class="dim" x="565.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M580 470h20v20h-20Z"/>
+<circle class="hole" cx="590" cy="480" r="2.25"/>
+<text class="dim" x="590.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M605 470h20v20h-20Z"/>
+<circle class="hole" cx="615" cy="480" r="2.25"/>
+<text class="dim" x="615.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M630 470h20v20h-20Z"/>
+<circle class="hole" cx="640" cy="480" r="2.25"/>
+<text class="dim" x="640.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M655 470h20v20h-20Z"/>
+<circle class="hole" cx="665" cy="480" r="2.25"/>
+<text class="dim" x="665.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M680 470h20v20h-20Z"/>
+<circle class="hole" cx="690" cy="480" r="2.25"/>
+<text class="dim" x="690.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P6">
+<path class="cut" d="M705 470h20v20h-20Z"/>
+<circle class="hole" cx="715" cy="480" r="2.25"/>
+<text class="dim" x="715.0" y="487.5" text-anchor="middle">P6</text>
+</g>
+<g class="pc" data-id="P7a">
+<path class="cut" d="M1020 5h100v50h-100Z"/>
+<text class="lbl" x="1070.0" y="30.0" text-anchor="middle">P7a</text>
+<text class="dim" x="1070.0" y="40.0" text-anchor="middle">100×50</text>
+</g>
+<g class="pc" data-id="P7a">
+<path class="cut" d="M1020 60h100v50h-100Z"/>
+<text class="lbl" x="1070.0" y="85.0" text-anchor="middle">P7a</text>
+<text class="dim" x="1070.0" y="95.0" text-anchor="middle">100×50</text>
+</g>
+<g class="pc" data-id="P7a">
+<path class="cut" d="M1020 115h100v50h-100Z"/>
+<text class="lbl" x="1070.0" y="140.0" text-anchor="middle">P7a</text>
+<text class="dim" x="1070.0" y="150.0" text-anchor="middle">100×50</text>
+</g>
+<g class="pc" data-id="P7a">
+<path class="cut" d="M1020 170h100v50h-100Z"/>
+<text class="lbl" x="1070.0" y="195.0" text-anchor="middle">P7a</text>
+<text class="dim" x="1070.0" y="205.0" text-anchor="middle">100×50</text>
+</g>
+<g class="pc" data-id="P7b">
+<path class="cut" d="M1020 225h100v40h-100Z"/>
+<text class="lbl" x="1070.0" y="245.0" text-anchor="middle">P7b</text>
+<text class="dim" x="1070.0" y="255.0" text-anchor="middle">100×40</text>
+</g>
+<g class="pc" data-id="P7b">
+<path class="cut" d="M1020 270h100v40h-100Z"/>
+<text class="lbl" x="1070.0" y="290.0" text-anchor="middle">P7b</text>
+<text class="dim" x="1070.0" y="300.0" text-anchor="middle">100×40</text>
+</g>
+<g class="pc" data-id="P7b">
+<path class="cut" d="M1020 315h100v40h-100Z"/>
+<text class="lbl" x="1070.0" y="335.0" text-anchor="middle">P7b</text>
+<text class="dim" x="1070.0" y="345.0" text-anchor="middle">100×40</text>
+</g>
+<g class="pc" data-id="P7b">
+<path class="cut" d="M1020 360h100v40h-100Z"/>
+<text class="lbl" x="1070.0" y="380.0" text-anchor="middle">P7b</text>
+<text class="dim" x="1070.0" y="390.0" text-anchor="middle">100×40</text>
+</g>
+<g class="pc" data-id="P7c">
+<path class="cut" d="M1125 5h40L1125 45Z"/>
+<text class="lbl" x="1137.0" y="17.8" text-anchor="middle">P7c</text>
+</g>
+<g class="pc" data-id="P7c">
+<path class="cut" d="M1125 50h40L1125 90Z"/>
+<text class="lbl" x="1137.0" y="62.8" text-anchor="middle">P7c</text>
+</g>
+<g class="pc" data-id="P7c">
+<path class="cut" d="M1125 95h40L1125 135Z"/>
+<text class="lbl" x="1137.0" y="107.8" text-anchor="middle">P7c</text>
+</g>
+<g class="pc" data-id="P7c">
+<path class="cut" d="M1125 140h40L1125 180Z"/>
+<text class="lbl" x="1137.0" y="152.8" text-anchor="middle">P7c</text>
+</g>
+<g class="pc" data-id="P7c">
+<path class="cut" d="M1125 185h40L1125 225Z"/>
+<text class="lbl" x="1137.0" y="197.8" text-anchor="middle">P7c</text>
+</g>
+<g class="pc" data-id="P7c">
+<path class="cut" d="M1125 230h40L1125 270Z"/>
+<text class="lbl" x="1137.0" y="242.8" text-anchor="middle">P7c</text>
+</g>
+<g class="pc" data-id="P7c">
+<path class="cut" d="M1125 275h40L1125 315Z"/>
+<text class="lbl" x="1137.0" y="287.8" text-anchor="middle">P7c</text>
+</g>
+<g class="pc" data-id="P7c">
+<path class="cut" d="M1125 320h40L1125 360Z"/>
+<text class="lbl" x="1137.0" y="332.8" text-anchor="middle">P7c</text>
+</g>
+<g class="pc" data-id="P8">
+<path class="cut" d="M330 370h120v90h-120Z"/>
+<circle class="hole" cx="361" cy="390.5" r="1.35"/>
+<circle class="hole" cx="419" cy="390.5" r="1.35"/>
+<circle class="hole" cx="361" cy="439.5" r="1.35"/>
+<circle class="hole" cx="419" cy="439.5" r="1.35"/>
+<text class="lbl" x="390.0" y="415.0" text-anchor="middle">P8</text>
+<text class="dim" x="390.0" y="425.0" text-anchor="middle">120×90</text>
+</g>
+<g class="pc" data-id="P9a">
+<path class="cut" d="M455 370h70v45h-70Z"/>
+<text class="lbl" x="490.0" y="392.5" text-anchor="middle">P9a</text>
+<text class="dim" x="490.0" y="402.5" text-anchor="middle">70×45</text>
+</g>
+<g class="pc" data-id="P9b">
+<path class="cut" d="M530 370h45L530 430Z"/>
+<text class="lbl" x="543.5" y="389.2" text-anchor="middle">P9b</text>
+</g>
+<g class="pc" data-id="P9b">
+<path class="cut" d="M580 370h45L580 430Z"/>
+<text class="lbl" x="593.5" y="389.2" text-anchor="middle">P9b</text>
+</g>
+<g class="pc" data-id="P10">
+<path class="cut" d="M5 370h320v60h-320Z"/>
+<circle class="hole" cx="65" cy="400" r="3.5"/>
+<circle class="hole" cx="265" cy="400" r="3.5"/>
+<text class="lbl" x="165.0" y="400.0" text-anchor="middle">P10</text>
+<text class="dim" x="165.0" y="410.0" text-anchor="middle">320×60</text>
+</g>
+<g class="pc" data-id="P10">
+<path class="cut" d="M5 435h320v60h-320Z"/>
+<circle class="hole" cx="65" cy="465" r="3.5"/>
+<circle class="hole" cx="265" cy="465" r="3.5"/>
+<text class="lbl" x="165.0" y="465.0" text-anchor="middle">P10</text>
+<text class="dim" x="165.0" y="475.0" text-anchor="middle">320×60</text>
+</g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo1MzllY2Y4ZS05NzhmLTQ4NzYtYmYwOC1lZTAxM2M1MjA4ZTQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaAYsFcvcoetWEmhqZQPMwqMAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpkOWQxNWY3NS1mMWVkLTQzZDQtYTQxMy1hZDQxNjg4MjI2OTZscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNojaI12t6HJS98Ymq6DuXjMwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg8WPfdXxcX+iwh2qyBPoKtKSRgdRWm+aLgjUiwc9nPpOkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaOS7yoQEKcTVQEgFIdFvVNcAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIOb47pbH8Gpx8WM68wOirXd+YBdfKycIoj+FUXWY7KM0ZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSsjZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjUzOWVjZjhlLTk3OGYtNDg3Ni1iZjA4LWVlMDEzYzUyMDhlNC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjIzNzAzNTFmLTM4YzctNDdlNy1hNDgxLTJiMDU3ZjFjZmMzZHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDxY991fFxf6LCHarIE+gq0pJGB1Fab5ouCNSLBz2c+k6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg86jYwtvbzCtgRnUEqL5OJtAkkU7CA8/x1e3Ck8oMfgmiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggZ1RbuSfWjJT1lw6OOJq1oFmX5gSmgMUmS5KL5yhEelB0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQPp5TbuM8CxZdTutTmKAOvN+DF4lNbQEtFbWjAu7LJuTbw0sVq7ptUYZ04UBZ5uzXt2BveURXPeHva+pI3W0Irg=</c2pa:manifest></metadata></svg>
